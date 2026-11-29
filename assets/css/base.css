@@ -139,6 +139,34 @@ ul.post-list, ul.project-list, ol.pub-list, ul.exp-list, ul.misc-list { list-sty
 .post-excerpt { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .92em; }
 .post-cat { font-family: var(--font-ui); font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-right: .35em; }
 
+/* site search */
+.search { max-width: var(--measure); }
+.search-form { margin-bottom: 1.1rem; }
+.search-field { position: relative; display: flex; align-items: baseline; border-bottom: 1px solid var(--line); }
+.search-field:focus-within { border-bottom-color: var(--accent); }
+.search-input { flex: 1 1 auto; min-width: 0; border: 0; border-radius: 0; background: transparent; color: var(--text); font: inherit; font-size: 1.45rem; line-height: 1.3; padding: .2rem .2rem .4rem 0; }
+.search-input::placeholder { color: var(--muted); opacity: .75; }
+.search-input:focus { outline: none; }
+.search-kbd { margin-left: .7rem; padding: .02em .5em .1em; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); font-family: var(--font-ui); font-size: .72rem; line-height: 1.4; user-select: none; }
+.search-empty { margin-bottom: 1rem; }
+.search-suggest-label { color: var(--muted); font-size: .9em; margin: 0 0 .45rem; }
+.search-chips { display: flex; flex-wrap: wrap; gap: .4rem .55rem; list-style: none; margin: 0; padding: 0; }
+.search-chip { border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; font-family: var(--font-ui); font-size: .8rem; padding: .15em .8em; }
+.search-chip:hover, .search-chip:focus-visible { color: var(--accent); border-color: var(--accent); }
+.search-status { color: var(--muted); font-size: .92em; margin: 0 0 1rem; }
+.search-status:empty { margin-bottom: 0; }
+.search-results { border-top: 1px solid var(--line); }
+.search-item { display: block; padding: 1.05rem 0; border-bottom: 1px solid var(--line); }
+.search-item:last-child { border-bottom: 0; }
+.search .post-cat { margin: 0; }
+.search-item .post-link { display: block; font-size: 1.12em; line-height: 1.3; margin-bottom: .25rem; }
+.search-item:hover .post-link, .search-item .post-link:hover { color: var(--accent); }
+.search-zh { color: var(--accent); font-family: var(--font-ui); font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
+.search-zh:hover { text-decoration: underline; text-underline-offset: .2em; }
+.search-snippet { line-height: 1.55; }
+.search-zh-title { margin: 0 0 .25rem; }
+.search-snippet mark, .search-item .post-link mark, .search-zh-title mark { background: var(--selection); color: inherit; padding: 0 .08em; border-radius: 2px; }
+
 /* page headers (writing, cv) */
 .page-header { margin-bottom: calc(var(--gap) * .85); }
 .page-title { font-family: var(--font-head); font-size: 2.1rem; font-weight: 600; line-height: 1.15; margin: 0 0 .4rem; }
