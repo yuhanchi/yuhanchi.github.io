@@ -9,8 +9,6 @@
   var inputEl = document.getElementById("search-input");
   var resultsEl = document.getElementById("search-results");
   var statusEl = document.getElementById("search-status");
-  var emptyEl = document.getElementById("search-empty");
-  var chipsEl = document.getElementById("search-chips");
   if (!rootEl || !inputEl || !resultsEl) { return; }
 
   var docs;
@@ -218,7 +216,6 @@
   function showEmpty() {
     resultsEl.hidden = true;
     statusEl.textContent = "";
-    emptyEl.hidden = false;
   }
 
   function run() {
@@ -241,7 +238,6 @@
     var top = scored.slice(0, MAX_RESULTS);
     resultsEl.innerHTML = top.map(function (r) { return itemHtml(r.d, terms, CJK_RE.test(query)); }).join("");
     resultsEl.hidden = top.length === 0;
-    emptyEl.hidden = true;
     if (top.length === 0) {
       statusEl.textContent = "No results for \u201C" + query + "\u201D.";
     } else {
@@ -253,35 +249,6 @@
   }
 
   /* ---------- wiring ---------- */
-
-  function buildChips() {
-    var counts = {};
-    var labels = {};
-    docs.forEach(function (d) {
-      (d.tags || []).forEach(function (t) {
-        var key = lower(t);
-        counts[key] = (counts[key] || 0) + 1;
-        labels[key] = t;
-      });
-    });
-    Object.keys(counts)
-      .sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); })
-      .slice(0, 14)
-      .forEach(function (key) {
-        var li = document.createElement("li");
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "search-chip";
-        btn.textContent = labels[key];
-        btn.addEventListener("click", function () {
-          inputEl.value = labels[key];
-          inputEl.focus();
-          run();
-        });
-        li.appendChild(btn);
-        chipsEl.appendChild(li);
-      });
-  }
 
   var form = inputEl.form;
   if (form) { form.addEventListener("submit", function (e) { e.preventDefault(); run(); }); }
@@ -310,8 +277,6 @@
     inputEl.focus();
     inputEl.select();
   });
-
-  buildChips();
 
   var initial = new URL(location.href).searchParams.get("q") || "";
   if (initial) {

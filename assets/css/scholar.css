@@ -41,5 +41,4 @@
 .search .page-lede { font-style: italic; }
 .search-input { letter-spacing: .01em; }
 .search-kbd { letter-spacing: .06em; }
-.search-chip { letter-spacing: .02em; }
 @media (max-width: 680px) { .profile-photo { width: 13rem; } }
