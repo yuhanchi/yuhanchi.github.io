@@ -12,55 +12,106 @@ How far can a Taylor expansion take us in explaining a scaling law? Near a minim
 
 ### Notation
 
-GD is gradient descent, SGD is stochastic gradient descent, and SDE is stochastic differential equation.
+GD is gradient descent, SGD is stochastic gradient descent, and ODE is ordinary differential equation.
 
 | Symbol | Meaning |
 | --- | --- |
-| $$L,\theta,\theta^\star,x$$ | Population loss, parameter vector, minimizer, and displacement $$x=\theta-\theta^\star$$. In regression, $$\theta^\star$$ is the full target. |
-| $$H,u_i,\lambda_i,z_i$$ | Hessian of the quadratic, its unit eigenvectors, positive eigenvalues in decreasing order, and displacement coordinates $$z_i=u_i^\top x$$. The index $$i$$ labels directions. |
+| $$L,\theta,\theta^\star,x,\dot x$$ | Population loss, parameter vector, minimizer, and displacement $$x=\theta-\theta^\star$$, and its time derivative $$\dot x=dx/dt$$. In regression, $$\theta^\star$$ is the full target. |
+| $$H,Q,\Lambda,u_i,\lambda_i,z_i$$ | Hessian, orthogonal eigenvector matrix, diagonal eigenvalue matrix, unit eigenvectors, positive eigenvalues in decreasing order, and displacement coordinates $$z_i=u_i^\top x$$. The index $$i$$ labels directions. |
 | $$M,a_i,\delta_M,e_M,E_M,\bar E$$ | Number of trainable directions, initial loss in direction $$i$$, loss in the omitted tail, remaining deterministic loss in the trainable directions, total excess loss, and its expectation under SGD, written $$\bar E_k$$ at update $$k$$. Losses use half squared error in the regression example. A subscript $$\infty$$ means all directions are included. |
-| $$k,\eta_k,B_k,t_k,t,\gamma$$ | Update index, step size, number of fresh samples in the batch, cumulative step size before update $$k$$, its continuous version, and the effective rate $$\gamma=\eta/B$$ in that time coordinate. |
+| $$k,\eta_k,\eta_{\max},T_m,B_k,t_k,t,\gamma$$ | Update index, step size, its upper bound, power sums $$T_m=\sum_{j<k}\eta_j^m$$ for integers $$m\ge1$$, number of fresh samples in the batch, cumulative step size before update $$k$$, its continuous version, and the effective rate $$\gamma=\eta/B$$ in that time coordinate. |
 | $$s,\beta,C$$ | Positive time-scaling exponent, spectral decay exponent ($$\beta>1$$), and compute budget in units of feature evaluations up to a constant. The symbol $$\asymp$$ means bounds by positive constant multiples. |
 | $$\phi,y,\hat y,\epsilon,\sigma^2,g,\xi,q_{i,k},v_{i,k}$$ | Feature vector, label, prediction, label noise, its variance, single-sample gradient, batch gradient noise, its mean-square component in direction $$i$$, and the second moment of $$z_i$$ at update $$k$$. In continuous time the last moment is written $$v_i(t)$$. |
+| $$\epsilon_M,\phi_M,x_M,\bar g_k$$ | Residual from label noise and omitted features, retained features, and retained displacement coordinates, and the batch-average gradient. |
 | $$j,D_i,b_i,S_i$$ | Another direction or update index (as indicated by the sum), the rate of change of the discrete second moment per unit of intrinsic time, the part of the regression residual independent of feature $$i$$, and the source term in the continuous second-moment equation. |
 | $$r,u,K_M$$ | Earlier time, elapsed time since noise was injected, and the forgetting kernel for $$M$$ directions. |
-| $$w,p,c$$ | Continuous feature index, rescaled index, and a positive constant in the power-law estimate. |
+| $$w,p,q,c,\Gamma$$ | Continuous feature index, two integration variables after substitution, a positive constant in the power-law estimate, and the Gamma function. |
 | $$b,f,\mathcal T_M,\gamma_{\max},D$$ | Deterministic loss plus label variance, a time-dependent input, the noise integral acting on that input, the maximum effective rate, and the number of fresh training samples. $$\ast$$ denotes time convolution. |
 
 ## 1. Taylor expansion gives a quadratic
 
-At a smooth minimum, the linear term vanishes. With $$H=\nabla^2L(\theta^\star)$$,
+At a smooth local minimum, the gradient vanishes. With $$H=\nabla^2L(\theta^\star)$$,
 
 $$
 L(\theta^\star+x)-L(\theta^\star)
 =\tfrac12 x^\top Hx+o(\lVert x\rVert^2).
 $$
 
-The expansion motivates the rest of the calculation. We now study the quadratic itself, keeping its Hessian fixed.
+This is why we start with a quadratic. We now study the quadratic itself, keeping the Hessian fixed. At a minimum the Hessian is positive semidefinite; we consider its positive eigenvalue directions, since zero eigenvalues contribute no quadratic loss. This local expansion does not imply that a real network has a fixed Hessian throughout training.
 
 ## 2. Solve the descent one direction at a time
 
-The gradient of the quadratic is $$Hx$$. Project a GD step onto direction $$u_i$$ and use $$Hu_i=\lambda_i u_i$$:
+The gradient is $$Hx$$. A dot denotes a derivative with respect to intrinsic time $$t$$: $$\dot x(t)=dx(t)/dt$$. Gradient flow satisfies
 
 $$
-\begin{aligned}
-u_i^\top(x_{k+1}-x_k)&=-\eta_k u_i^\top Hx_k,\\
-z_{i,k+1}-z_{i,k}&=-\eta_k\lambda_i z_{i,k}.
-\end{aligned}
+\dot x(t)=\frac{dx(t)}{dt}=-Hx(t).
 $$
 
-We can read the second line as an Euler step. Put $$t_0=0$$ and $$t_{k+1}-t_k=\eta_k$$, divide by the time increment, and replace the difference quotient by a derivative. The resulting gradient flow is
+The symmetric Hessian has an orthogonal decomposition $$H=Q\Lambda Q^\top$$, with $$Q^\top Q=I$$ and $$\Lambda=\operatorname{diag}(\lambda_1,\lambda_2,\ldots)$$. In eigenvector coordinates $$z=Q^\top x$$,
+
+$$
+\frac{dz}{dt}=-Q^\top Q\Lambda Q^\top x=-\Lambda z.
+$$
+
+Each direction is now an independent one-dimensional ODE:
 
 $$
 \frac{dz_i}{dt}=-\lambda_i z_i,\qquad
 z_i(t)=z_i(0)e^{-\lambda_i t}.
 $$
 
-So direction $$i$$ contributes $$a_i e^{-2\lambda_i t}$$ to the loss, where $$a_i=\lambda_i z_i(0)^2/2$$. A sharp direction learns quickly. A flat direction needs time on the order of $$1/\lambda_i$$.
+The loss splits into $$\tfrac12\sum_i\lambda_i z_i^2$$, so direction $$i$$ contributes
+
+$$
+\tfrac12\lambda_i z_i(t)^2=a_i e^{-2\lambda_i t},\qquad
+a_i=\tfrac12\lambda_i z_i(0)^2.
+$$
+
+A sharp direction learns quickly. A flat direction needs time on the order of $$1/\lambda_i$$.
+
+### What does continuous time mean?
+
+Actual GD is discrete. Projecting $$x_{k+1}=x_k-\eta_kHx_k$$ onto direction $$u_i$$ gives
+
+$$
+z_{i,k+1}=(1-\eta_k\lambda_i)z_{i,k},\qquad
+z_{i,k}=z_{i,0}\prod_{j=0}^{k-1}(1-\eta_j\lambda_i).
+$$
+
+This is a product, rather than an exponential. Assume $$0\le\eta_k\le\eta_{\max}$$ and $$\eta_{\max}\lambda_1<1$$. Write the product as an exponential of a sum of logarithms, then expand $$\log(1-y)=-y-y^2/2-y^3/3-\cdots$$:
+
+$$
+\begin{aligned}
+z_{i,k}
+&=z_{i,0}\exp\Bigl(\sum_{j<k}\log(1-\eta_j\lambda_i)\Bigr)\\
+&=z_{i,0}\exp\Bigl(-\lambda_iT_1-\frac{\lambda_i^2}{2}T_2
+-\frac{\lambda_i^3}{3}T_3-\cdots\Bigr),\\
+T_m&=\sum_{j<k}\eta_j^m.
+\end{aligned}
+$$
+
+Gradient flow keeps only the first term. Its intrinsic time is the cumulative step size $$t=T_1$$. The higher power sums $$T_2,T_3,\ldots$$ describe finite-step corrections. For example, with $$\lambda_i=1$$, the schedules $$0.1,0.1,0.1,0.1$$ and $$0.01,0.01,0.19,0.19$$ both have $$T_1=0.4$$, but
+
+$$
+0.9^4=0.6561,\qquad 0.99^2\times0.81^2=0.64304361.
+$$
+
+Their second power sums differ: $$0.04$$ versus $$0.0724$$. Higher powers differ too.
+
+Why can we use just $$T_1$$ for the time power law? Since $$T_m\le\eta_{\max}^{m-1}T_1$$, the ratio of the $$m$$th term to the first is bounded by
+
+$$
+\frac{\lambda_i^mT_m/m}{\lambda_iT_1}
+\le\frac{(\lambda_i\eta_{\max})^{m-1}}m.
+$$
+
+Section 4 will locate the relevant scale at $$\lambda_i\asymp1/T_1$$. There the bound is of order $$(\eta_{\max}/T_1)^{m-1}/m$$, which vanishes as intrinsic time grows with bounded step sizes. Sharper directions decay at least as fast as gradient flow because $$1-y\le e^{-y}$$. Thus the deterministic long-time power law is governed by increasingly flat directions, where the corrections become small.
 
 ## 3. Give the model a finite number of directions
 
-To model limited capacity, suppose every model starts at the same point in the same ordered basis. The model of size $$M$$ can change the first $$M$$ coordinates. The remaining coordinates stay at their initial values, so their contributions are frozen. This gives
+How should model size enter this quadratic? A simple way to represent limited capacity is to let the model learn only finitely many directions. We choose the first $$M$$, the sharpest and fastest ones. This is an assumption about nested feature truncations, rather than a conclusion derived from parameter count.
+
+Suppose all model sizes share the same ordered basis and starting point. A model of size $$M$$ adjusts the first $$M$$ coordinates and leaves the rest frozen. Its trainable Hessian block is $$\operatorname{diag}(\lambda_1,\ldots,\lambda_M)$$. Hence
 
 $$
 E_M(t)=e_M(t)+\delta_M,\qquad
@@ -70,41 +121,84 @@ $$
 
 ## 4. Derive the two power laws
 
-Assume that curvature and initial loss follow two power laws across directions:
+To study growing model sizes, put these finite models into a common countable sequence of directions. Assume
 
 $$
 \lambda_i\asymp i^{-\beta},\qquad
-a_i\asymp i^{-1-s\beta}.
+a_i\asymp i^{-1-s\beta},\qquad \beta>1,\quad s>0.
 $$
 
-Start with model size. Compare the omitted tail with the integral of its power law:
+The spectrum describes how quickly directions learn; the initial losses describe where the error starts. Both power laws are additional assumptions, not consequences of Taylor expansion. In the infinite sequence, we require finite weighted error $$\sum_i\lambda_i z_i(0)^2$$; the parameter sequence itself need not be square summable.
+
+### Training time
+
+First retain all directions. Replace the feature index by a continuous variable $$w$$ and compare the sum with an integral. For an eigenvalue scale $$c>0$$,
 
 $$
-\delta_M \asymp \int_M^\infty w^{-1-s\beta}\,dw
-=\frac{1}{s\beta}M^{-s\beta},
+e_\infty(t)\asymp\int_1^\infty w^{-1-s\beta}e^{-2ctw^{-\beta}}\,dw.
 $$
 
-where $$w$$ is a continuous feature index. For time scaling, first let the model have all directions. Around $$i\asymp t^{1/\beta}$$, the product $$\lambda_i t$$ is of order one. Directions beyond this point have barely moved. Their initial loss has the same tail we just calculated, evaluated at $$t^{1/\beta}$$, which gives $$t^{-s}$$.
+The transition is around $$\lambda_wt\asymp1$$, or $$w\asymp t^{1/\beta}$$. Directions far before it have largely decayed; those beyond it retain a constant fraction of their initial loss. The latter tail suggests the exponent:
 
-To see why the faster directions cannot make the result larger in order, compare the whole sum with an integral. For large $$t$$ and any positive constant $$c$$, the integral that describes the sum's scale is
+$$
+\int_{t^{1/\beta}}^\infty w^{-1-s\beta}\,dw
+=\frac{t^{-s}}{s\beta}.
+$$
+
+To include the transition region and the faster directions, substitute $$w=t^{1/\beta}p$$ in the full integral:
+
+$$
+e_\infty(t)\asymp t^{-s}
+\int_{t^{-1/\beta}}^\infty p^{-1-s\beta}e^{-2cp^{-\beta}}\,dp.
+$$
+
+As $$t\to\infty$$, the lower limit tends to zero. With $$q=p^{-\beta}$$, the remaining integral is
 
 $$
 \begin{aligned}
-\int_0^\infty w^{-1-s\beta}e^{-ctw^{-\beta}}\,dw
-&= t^{-s}\int_0^\infty p^{-1-s\beta}e^{-cp^{-\beta}}\,dp,\\
-p&=w/t^{1/\beta}.
+\int_0^\infty p^{-1-s\beta}e^{-2cp^{-\beta}}\,dp
+&=\frac1\beta\int_0^\infty q^{s-1}e^{-2cq}\,dq\\
+&=\frac{\Gamma(s)}{\beta(2c)^s}<\infty.
 \end{aligned}
 $$
 
-The constants bounding the eigenvalues above and below supply two choices of $$c$$. For each choice the summand's continuous envelope increases to a peak and then decreases. The error in comparing its sum with its integral is at most a constant times the peak height, of order $$t^{-s-1/\beta}$$. The integral in $$p$$ is finite and positive. The exponential controls the end near zero and the power controls the tail. Thus the sum has order $$t^{-s}$$.
+Thus $$e_\infty(t)\asymp t^{-s}$$ at large times, or $$e_\infty(t)\asymp(1+t)^{-s}$$ including bounded times. For the sum-to-integral comparison, the continuous power-law envelope has a single peak. The error is at most a constant times its height, of order $$t^{-s-1/\beta}$$, smaller than the main term. Upper and lower eigenvalue bounds supply the corresponding choices of $$c$$.
 
-This gives $$e_\infty(t)\asymp (1+t)^{-s}$$. Since $$E_M(t)$$ is at least each of $$\delta_M$$ and $$e_\infty(t)$$ and at most their sum, we get
+### Model size
+
+The omitted tail gives the other power law directly:
 
 $$
-E_M(t)\asymp M^{-s\beta}+(1+t)^{-s}.
+\delta_M=\sum_{i>M}a_i
+\asymp\int_M^\infty w^{-1-s\beta}\,dw
+=\frac{M^{-s\beta}}{s\beta}.
 $$
 
-At about $$t\asymp M^\beta$$, the time needed to learn the last retained direction, the two terms meet. At fixed $$M$$, the trainable term $$e_M(t)$$ eventually decays exponentially and the omitted tail remains. If the step size is fixed and a step costs proportional to $$M$$, then $$C\asymp Mt$$. Balancing the two terms gives $$M\asymp C^{1/(1+\beta)}$$ and loss of order $$C^{-s\beta/(1+\beta)}$$ in this noiseless model.
+### Put them together
+
+We have $$e_M\le e_\infty\le e_M+\delta_M$$. Therefore
+
+$$
+\begin{aligned}
+\max(\delta_M,e_\infty)&\le E_M\le\delta_M+e_\infty,\\
+E_M(t)&\asymp M^{-s\beta}+(1+t)^{-s}.
+\end{aligned}
+$$
+
+The two terms meet around $$t\asymp M^\beta$$, the time needed to learn the last retained direction. For fixed $$M$$, the trainable loss eventually decays exponentially, leaving the approximation floor.
+
+If the step size is fixed and a step costs proportional to $$M$$, compute satisfies $$C\asymp Mt$$. Balancing the terms at fixed compute gives
+
+$$
+\begin{aligned}
+M^{-s\beta}&\asymp(C/M)^{-s},\\
+M&\asymp C^{1/(1+\beta)},\qquad
+t\asymp C^{\beta/(1+\beta)},\\
+E&\asymp C^{-s\beta/(1+\beta)}.
+\end{aligned}
+$$
+
+This is the compute-optimal scaling law in the noiseless model.
 
 ## 5. From GD to SGD, what variance do we need?
 
@@ -125,6 +219,8 @@ $$
 
 We already know the first term in the recursion. To compute the second, we need the gradient variance at the current iterate. The Hessian gives the mean gradient and leaves this variance undetermined. Even in one dimension with no label noise, a sample gradient $$g=\phi^2 x$$ has mean $$x$$ both for an equally likely sign $$\phi=\pm1$$ and for a standard Gaussian. Its variance is zero in the first case and $$2x^2$$ in the second.
 
+If this variance were constant, we could solve the recursion directly. In general it changes with the iterate. We want a model in which it is a known function of the second moments, so the recursion closes. Gaussian linear regression is a useful choice: its population loss is exactly quadratic, its gradient variance can be calculated, and that variance depends only on second moments.
+
 ## 6. Use Gaussian regression to close the recursion
 
 Use linear regression with squared loss. Let the features be independent centered Gaussians with variances $$\lambda_i$$ in our ordered basis. Generate labels with the full linear target and independent, centered label noise of variance $$\sigma^2$$. Start the learner at zero and train just the first $$M$$ coefficients, using a fresh batch of independent samples at each step. In the following formulas $$\phi_M$$ and $$x_M$$ denote the retained coordinates. The residual $$\epsilon_M$$ includes both label noise and the omitted features.
@@ -139,6 +235,13 @@ $$
 \mathbb E[\epsilon_M^2]=\sigma^2+
  \sum_{i>M}\lambda_i(\theta_i^\star)^2=\sigma^2+2\delta_M.
 $$
+
+The actual one-pass SGD procedure is:
+
+1. Fix the spectrum, full target, label-noise distribution, retained size $$M$$, step sizes, and batch sizes. Initialize the retained coefficients at zero; keep omitted coefficients at zero throughout.
+2. At update $$k$$, draw $$B_k$$ fresh independent feature–label pairs from this distribution.
+3. Average their half-squared-error gradients over the retained coordinates, then update $$\theta_{M,k+1}=\theta_{M,k}-\eta_k\bar g_k$$, where $$\bar g_k$$ is that batch average.
+4. Repeat with new samples. Evaluate population excess loss relative to $$\sigma^2/2$$, and average over training randomness to obtain $$\bar E_k$$. GD uses the population gradient in step 3 instead.
 
 The omitted features are independent of the retained ones. Squaring the residual and taking a fresh-sample expectation at fixed $$x$$ gives
 
@@ -202,11 +305,11 @@ $$
 +\gamma(t)\lambda_i^2v_i.
 $$
 
-Here $$\bar E(t)=\delta_M+\tfrac12\sum_{i\le M}\lambda_i v_i(t)$$. This ODE keeps the full Gaussian gradient variance. The diffusion model uses a continuous drift in place of discrete GD. The exact difference quotient from the recursion also contains the finite-step drift correction $$\eta_k\lambda_i^2v_{i,k}$$.
+Here $$\bar E(t)=\delta_M+\tfrac12\sum_{i\le M}\lambda_i v_i(t)$$. Since $$\bar E$$ is affine in the second moments, this is a linear ODE system with a possible forcing term. It keeps the full Gaussian gradient variance. The diffusion model uses a continuous drift in place of discrete GD. The exact difference quotient also contains the finite-step drift correction $$\eta_k\lambda_i^2v_{i,k}$$, which this model drops. With fixed batch size, sending $$\eta\to0$$ sends $$\gamma\to0$$ too, leaving deterministic gradient flow. Thus this is a continuous approximation retaining finite noise, rather than an exact limit with nonzero noise. The slow-direction argument in Section 2 explains the deterministic power law; it does not control noise continually injected into sharp directions. Approximating discrete SGD requires a separate step-size check, such as $$\eta_{\max}\lambda_1\ll1$$. The integral solution below is exact for the ODE.
 
 ## 8. Solve the ODE and add up the directions
 
-Let $$S_i(t)$$ be the sum of the two noise terms in the ODE. Then the equation is $$v_i'(t)+2\lambda_i v_i(t)=S_i(t)$$. Multiply by $$e^{2\lambda_i t}$$ to turn the left-hand side into a product derivative, integrate from zero to $$t$$, and divide by the same exponential:
+Let $$S_i(t)$$ be the sum of the two noise terms in the ODE. Then the equation is $$\frac{dv_i}{dt}+2\lambda_i v_i(t)=S_i(t)$$. Multiply by $$e^{2\lambda_i t}$$ to turn the left-hand side into a product derivative, integrate from zero to $$t$$, and divide by the same exponential:
 
 $$
 \begin{aligned}
@@ -267,12 +370,12 @@ The finite kernel follows this scaling up to times of order $$M^\beta$$ and even
 The integral in Section 8 contains $$\bar E$$, the very curve we want. Start with the deterministic loss and write $$b(t)=\delta_M+e_M(t)+\sigma^2$$. With label variance added to both sides, the Gaussian comparison reads
 
 $$
-b+\mathcal T_M(\bar E+\sigma^2)
+b+\tfrac12\mathcal T_M(\bar E+\sigma^2)
 \le \bar E+\sigma^2
 \le b+2\mathcal T_M(\bar E+\sigma^2),
 $$
 
-where $$(\mathcal T_M f)(t)=\int_0^t K_M(t-r)\gamma(r)f(r)\,dr$$ for a time-dependent input $$f$$. These coefficients follow from the two bounds on $$S_i$$ and the factor of one half in the loss. The lower bound already gives $$\bar E(t)\ge \delta_M+e_M(t)+(\mathcal T_M b)(t)$$. For the upper bound we have to control what happens when the loss from that first round goes back into the integral.
+where $$(\mathcal T_M f)(t)=\int_0^t K_M(t-r)\gamma(r)f(r)\,dr$$ for a time-dependent input $$f$$. Here the lower source bound is $$\bar E+\sigma^2/2\ge(\bar E+\sigma^2)/2$$; the upper one is at most $$2(\bar E+\sigma^2)$$. The lower bound already gives $$\bar E(t)\ge \delta_M+e_M(t)+\tfrac12(\mathcal T_M b)(t)$$. For the upper bound we have to control what happens when the loss from that first round goes back into the integral.
 
 First, the total mass of the infinite kernel is finite:
 
