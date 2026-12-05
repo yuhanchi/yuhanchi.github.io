@@ -440,3 +440,26 @@ $$
 $$
 
 for fixed $$\sigma^2>0$$. A larger rate lets us travel further in intrinsic time, but keeps injecting more noise at the end. A decaying schedule can slow that injection while the earlier noise fades. This is where the full integral matters: the cumulative step size tells us how far gradient flow has gone, and the history of the effective rate tells us how much noise survives.
+
+---
+
+## References
+
+- Li, B., Chen, F., Huang, Z., Wang, L., & Wu, L. (2025). [Functional Scaling Laws in Kernel Regression: Loss Dynamics and Learning Rate Schedules](https://arxiv.org/abs/2509.19189). *arXiv:2509.19189*.
+
+<details>
+<summary>Cite this post</summary>
+<p>If you find this post useful in your work, you can cite it as:</p>
+<blockquote>
+<p>Chi, Yuhan. “From a Quadratic Hessian to a Functional Scaling Law.” November 29, 2026. <a href="https://yuhanchi.github.io/writing/functional-scaling-law/">https://yuhanchi.github.io/writing/functional-scaling-law/</a></p>
+</blockquote>
+<p>This post follows and re-derives parts of the Functional Scaling Law paper. To cite the underlying result, please cite <a href="https://arxiv.org/abs/2509.19189">Li et al., 2025</a>. To cite this post, use the following BibTeX entry:</p>
+{% raw %}<pre><code class="language-bibtex">@misc{chi2026functionalscaling,
+  author = {Chi, Yuhan},
+  title = {{From a Quadratic Hessian to a Functional Scaling Law}},
+  year = {2026},
+  month = nov,
+  howpublished = {Blog post},
+  url = {https://yuhanchi.github.io/writing/functional-scaling-law/}
+}</code></pre>{% endraw %}
+</details>

@@ -462,3 +462,26 @@ $$
 $$
 
 这里把正的 $$\sigma^2$$ 视为固定。学习率大一些，内禀时间就走得更远，但训练快结束时仍在注入更多噪声。让学习率下降，可以减弱后期的注入，让早先的噪声继续消退。这就是为什么要保留整个积分：累计步长告诉我们梯度流走了多远，有效学习率的历史告诉我们还有多少噪声留了下来。
+
+---
+
+## 参考文献
+
+- Li, B., Chen, F., Huang, Z., Wang, L., & Wu, L. (2025). [Functional Scaling Laws in Kernel Regression: Loss Dynamics and Learning Rate Schedules](https://arxiv.org/abs/2509.19189). *arXiv:2509.19189*.
+
+<details>
+<summary>Cite this post</summary>
+<p>If you find this post useful in your work, you can cite it as:</p>
+<blockquote>
+<p>Chi, Yuhan. “From a Quadratic Hessian to a Functional Scaling Law.” November 29, 2026. <a href="https://yuhanchi.github.io/writing/functional-scaling-law/">https://yuhanchi.github.io/writing/functional-scaling-law/</a></p>
+</blockquote>
+<p>This post follows and re-derives parts of the Functional Scaling Law paper. To cite the underlying result, please cite <a href="https://arxiv.org/abs/2509.19189">Li et al., 2025</a>. To cite this post, use the following BibTeX entry:</p>
+{% raw %}<pre><code class="language-bibtex">@misc{chi2026functionalscaling,
+  author = {Chi, Yuhan},
+  title = {{From a Quadratic Hessian to a Functional Scaling Law}},
+  year = {2026},
+  month = nov,
+  howpublished = {Blog post},
+  url = {https://yuhanchi.github.io/writing/functional-scaling-law/}
+}</code></pre>{% endraw %}
+</details>
