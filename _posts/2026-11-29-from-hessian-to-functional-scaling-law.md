@@ -6,6 +6,8 @@ category: "tech"
 tags: ["AI", "scaling-laws", "optimization"]
 math: true
 published: true
+preview_image: "/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png"
+preview_alt: "Three panels above the Functional Scaling Law. (1) Hessian eigenvalues decaying as a power law, with the first M directions trained and the rest left at initialization. (2) Single-direction exponential decays that add up to a power-law learning curve. (3) Expected loss under a constant and a decayed learning-rate schedule, with the gap above noiseless GD shaded as surviving noise. Each panel is colored like its term in the law below."
 ---
 
 How far can a basic analysis of the loss function take us in explaining a scaling law? Where do we get stuck, and what does being stuck tell us?
@@ -15,6 +17,11 @@ Here is the whole route. A Taylor expansion tells us that near a minimum the los
 When we switch from GD to SGD, we want the expected loss, and we are missing the variance of the gradient noise: without it, the recursion for second moments cannot close. So we pick a model that is simple enough, and consistent with the Hessian analysis (Gaussian linear regression), where this variance can be computed. The recursion closes, a linear ODE gives a continuous approximation, and its solution is an integral with a "forgetting kernel". At the end two harder mathematical problems remain, and their answer is the central formula of the paper.
 
 I will try not to skip steps. Every equation is numbered, and I re-explain each symbol where it first appears, instead of sending you back to the notation table.
+
+<figure>
+  <a href="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.svg' | relative_url }}" title="Open scalable figure"><img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png' | relative_url }}" alt="Three panels above the Functional Scaling Law. (1) Hessian eigenvalues decaying as a power law, with the first M directions trained and the rest left at initialization. (2) Single-direction exponential decays that add up to a power-law learning curve. (3) Expected loss under a constant and a decayed learning-rate schedule, with the gap above noiseless GD shaded as surviving noise. Each panel is colored like its term in the law below." width="1800" height="990" loading="lazy"></a>
+  <figcaption><strong>Figure 1.</strong> The route of this post in one picture. (1) A finite model learns only the top \(M\) Hessian directions; the untouched tail leaves the capacity floor \(M^{-s\beta}\) (Sections 3–4). (2) Each direction decays exponentially, and a power-law spectrum turns their sum into the power law \((1+t)^{-s}\) (Section 4). (3) Under SGD, noise injected at time \(r\) fades through a forgetting kernel, so the loss at \(t\) depends on the whole schedule \(\gamma(\cdot)\): decaying \(\gamma\) at the end removes noise that a constant rate keeps (Sections 5–10). Each term of Eq. (43) is drawn in the color of its panel. Curves are schematic, with \(\beta=2\), \(s=1/2\); panel 3 evaluates the last two terms of Eq. (43) numerically.</figcaption>
+</figure>
 
 ### Notation
 
@@ -479,7 +486,7 @@ Eq. (38) is not yet usable as a scaling law, for two reasons:
 1. **Self-feedback: the unknown $$\bar E$$ appears on both sides, inside the integral on the right.** The source $$S_i$$ (Eq. (33)) contains $$\bar E$$ and $$v_i$$: noise raises the loss, and the raised loss produces more noise later.
 2. **The kernel depends on $$M$$.** After substituting the main part of $$S_i$$, the kernel left inside the integral is a finite sum $$\sum_{i\le M}\lambda_i^2e^{-2\lambda_iu}$$, which we would like to replace by a simple power law.
 
-The mathematics here is harder: it needs squeezing inequalities and a series expansion of an integral equation. I worked through it with the help of AI and the reference paper, so below I give only the ideas and the conclusion; for the full proof see Theorem 4.2 of Li et al.
+The mathematics here is harder: it needs squeezing inequalities and a series expansion of an integral equation. The below content is mostly done by AI; for the full proof see Theorem 4.2 of Li et al.
 
 **Step one: turn the self-feedback into an integral equation.** The loss in each direction is at most the total excess loss, $$0\le\lambda_iv_i\le2\bar E$$. Putting this into Eq. (33) squeezes $$S_i$$ between $$\gamma\lambda_i(2\bar E+\sigma^2)$$ and $$\gamma\lambda_i(4\bar E+\sigma^2)$$. Both sides are $$\lambda_i$$ times a factor independent of the direction, so the sum over $$i$$ can be pulled out and defined as the forgetting kernel ($$u$$ is the time elapsed since the injection):
 

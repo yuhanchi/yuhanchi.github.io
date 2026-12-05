@@ -7,6 +7,8 @@ category: "tech"
 tags: ["AI", "scaling-laws", "optimization"]
 math: true
 published: true
+preview_image: "/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png"
+preview_alt: "Functional Scaling Law 上方的三幅小图：(1) Hessian 特征值按幂律衰减，前 M 个方向被训练，其余停在初值；(2) 各方向的指数衰减叠加成幂律学习曲线；(3) 常数与衰减学习率下的期望损失，高出无噪声 GD 的部分标为残留噪声。每幅图与下方公式中对应的项同色。"
 ---
 
 从最基础的损失函数分析出发，一步一步往下推，能把我们带到 scaling law 的哪一步？我们又会在哪里卡住？卡住又说明了什么？
@@ -16,6 +18,11 @@ published: true
 从 GD 换成 SGD 时，我们要算的是损失的期望，还缺梯度噪声的方差：不知道它，二阶矩的递推就无法闭合。于是我们挑一个足够简单、又和 Hessian 二次型分析完全吻合的模型（高斯线性回归），让这个方差可以算出来。递推随之闭合，再用线性 ODE 作连续近似，解出来就是一个带“遗忘核”的积分。最后留下两个更难的数学问题，它们的答案就是论文里最核心的那个式子。
 
 我会尽量不跳步：每个式子都有编号，式子里出现的字母，我会在它第一次出现的地方重新说明一遍，而不是让你回头翻符号表。
+
+<figure>
+  <a href="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.svg' | relative_url }}" title="打开矢量图"><img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png' | relative_url }}" alt="Functional Scaling Law 上方的三幅小图：(1) Hessian 特征值按幂律衰减，前 M 个方向被训练，其余停在初值；(2) 各方向的指数衰减叠加成幂律学习曲线；(3) 常数与衰减学习率下的期望损失，高出无噪声 GD 的部分标为残留噪声。每幅图与下方公式中对应的项同色。" width="1800" height="990" loading="lazy"></a>
+  <figcaption><strong>图 1.</strong> 用一张图概括本文的路线。(1) 有限模型只学 Hessian 的前 \(M\) 个方向，没被训练的尾部留下容量下限 \(M^{-s\beta}\)（第 3–4 节）。(2) 每个方向指数衰减，幂律谱让它们的和变成幂律 \((1+t)^{-s}\)（第 4 节）。(3) 在 SGD 下，时刻 \(r\) 注入的噪声经遗忘核逐渐消退，所以 \(t\) 时刻的损失取决于整个学习率调度 \(\gamma(\cdot)\)：末段衰减 \(\gamma\) 能去掉常数学习率一直保留的噪声（第 5–10 节）。式 (43) 的每一项与对应小图同色。曲线是示意图，取 \(\beta=2\)、\(s=1/2\)；第 3 幅图是对式 (43) 后两项的数值计算。</figcaption>
+</figure>
 
 ### 符号表
 
@@ -480,7 +487,7 @@ $$
 1. **自反馈：未知量 $$\bar E$$ 同时出现在等式左边和右边的积分里。** 注入项 $$S_i$$（式 (33)）含有 $$\bar E$$ 和 $$v_i$$：噪声抬高了损失，抬高的损失又在后面产生更多噪声。
 2. **核依赖 $$M$$。** 把 $$S_i$$ 的主要部分代进去后，积分里剩下的核是一个有限求和 $$\sum_{i\le M}\lambda_i^2e^{-2\lambda_iu}$$，我们希望把它换成简洁的幂律形式。
 
-这两点的数学比较难，要用到不等式夹逼和积分方程的级数展开。我自己是借助 AI 和参考论文完成的，下面只讲思路和结论，完整的证明见 Li 等人的定理 4.2。
+这两点的数学比较难，要用到不等式夹逼和积分方程的级数展开。下面基本是借助 AI 完成的，下面只讲思路和结论，完整的证明见 Li 等人的定理 4.2。
 
 **第一步：把自反馈变成一个积分方程。** 每个方向的损失不超过总超额损失，$$0\le\lambda_iv_i\le2\bar E$$，代进式 (33)，$$S_i$$ 就被夹在 $$\gamma\lambda_i(2\bar E+\sigma^2)$$ 和 $$\gamma\lambda_i(4\bar E+\sigma^2)$$ 之间。两侧都是 $$\lambda_i$$ 乘以一个与方向无关的因子，所以可以把对 $$i$$ 的求和单独拿出来，定义遗忘核（$$u$$ 是噪声注入之后经过的时间）：
 
