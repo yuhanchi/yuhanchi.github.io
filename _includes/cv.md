@@ -53,6 +53,7 @@ Studied robot hardware interfaces and explored dexterous-hand grasping in simula
 
 - **Shanghai Municipal Scholarship**, 2025–2026
 - **Founder & Organizer**, [Fudan Modern Algorithms Seminar](https://fdu-modern-algorithms-seminar.github.io/), Fudan University, Fall 2026
+- **Assistant Counselor (2026 Undergraduate Cohort)**, School of Mathematical Sciences, Fudan University, Sep 2026 – present
 - **Reviewer**, [ICML 2026 Workshop on AI for Math (AI4Math)](https://ai4math2026.github.io/), 2026
 - **Talk**, [*Reinforcement Learning: From Bandits to PPO*](/files/From%20Bandits%20to%20PPO.pdf), Fudan University, Apr 2026
 - **First Prize**, National Olympiad in Informatics in Provinces (NOIP), Shanghai, 2023
