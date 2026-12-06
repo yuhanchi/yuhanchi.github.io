@@ -15,7 +15,7 @@ cv_pdf: /files/Yuhan_Chi_CV.pdf
 
 interests: >-
   Optimization, control, and reinforcement learning for sequential
-  decision-making and generative models; mathematical modeling for real-world
+  decision-making and generative models. Mathematical modeling for real-world
   problems.
 
 links:
@@ -76,6 +76,11 @@ experience:
     title: B.S. in Information & Computing Science
     org: Fudan University, School of Mathematical Sciences
     detail: GPA 3.98 / 4.00 · Rank 3 / 228
+  - when: Sep 2026 – present
+    title: Research Intern
+    org: Shanghai Qi Zhi Institute
+    url: https://www.sqz.ac.cn/
+    detail: 'Advised by <a href="https://sites.google.com/view/alexmlamb">Alex Lamb</a>.'
   - when: Jul – Aug 2026
     title: Visiting Student
     org: Mechanical Systems Control Lab, UC Berkeley
@@ -116,4 +121,5 @@ service:
   - Founder, Fudan Open Source Initiative
 
 honors:
+  - Shanghai Municipal Scholarship, 2025–2026
   - First Prize, National Olympiad in Informatics in Provinces (NOIP), Shanghai, 2023

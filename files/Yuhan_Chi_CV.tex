@@ -1,0 +1,114 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.58in,top=0.38in,bottom=0.38in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{muted}{HTML}{555555}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\pagenumbering{gobble}
+\setlist[itemize]{leftmargin=1.2em,itemsep=0pt,topsep=1pt,parsep=0pt,label={\textcolor{muted}{\small\textbullet}}}
+
+\titleformat{\section}{\color{accent}\large\scshape}{}{0pt}{}[{\color{accent!60}\titlerule[0.6pt]}]
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+
+% \entry{title}{right}{subtitle}{right-sub}
+\newcommand{\entry}[4]{%
+  \textbf{#1}\hfill #2\\
+  \textit{#3}\hfill \textcolor{muted}{#4}\par}
+% \pub{authors}{title}{venue}{links}
+\newcommand{\pub}[4]{%
+  \textbf{#2}\\
+  #1. \textit{#3}\hfill {\small #4}\par}
+% \project{name}{tagline}{links}
+\newcommand{\project}[3]{%
+  \textbf{#1} \textcolor{muted}{--- #2}\hfill {\small #3}\par}
+\newcommand{\sep}{\unskip\nobreak\hspace{0.45em}\textcolor{muted}{$\cdot$}\hspace{0.45em}\ignorespaces}
+
+\begin{document}
+
+\begin{center}
+  {\Huge\scshape Yuhan Chi}\\[3pt]
+  School of Mathematical Sciences, Fudan University\\[2pt]
+  \href{mailto:yhchi25@m.fudan.edu.cn}{yhchi25@m.fudan.edu.cn}\sep
+  \href{https://yuhanchi.github.io}{yuhanchi.github.io}\sep
+  \href{https://github.com/Chi-Shan0707}{github.com/Chi-Shan0707}
+\end{center}
+
+\section*{Research Interests}
+Reinforcement learning and generative models; optimization and control for decision-making under uncertainty.
+
+\section*{Education}
+\entry{Fudan University}{Shanghai, China}{B.S. in Information and Computing Science \& Artificial Intelligence (Double Degree)}{Sep.\ 2025 -- Present}
+GPA \textbf{3.98/4.00} \sep Rank \textbf{3/228}
+
+\section*{Publications}
+\pub{\textbf{Yuhan Chi}}{Calibrating What Behavior Can Identify: Conformal Reward Sets for Inverse Reinforcement Learning}{NeurIPS 2026 Workshop on Physical Understanding for Decision-Making (PUDM), Poster}{\href{https://openreview.net/forum?id=GZXE6lszVW}{Paper}\sep\href{https://github.com/Chi-Shan0707/cp-irl}{Code}\sep\href{https://chi-shan0707.github.io/cp-irl/}{Project}}
+\begin{itemize}
+  \item Adapts conformal inverse optimization to IRL with a coordinate-invariant, policy-value-based score for calibrated reward sets.
+  \item Characterizes when behavioral compatibility implies true-reward coverage, and proves when robust planning over the set cannot certify improvement over a reference policy.
+\end{itemize}
+\vspace{3pt}
+\pub{\textbf{Yuhan Chi}}{Token-Level Verification under Controlled Evaluation}{ICML 2026 Workshop on AI for Math (AI4Math), Poster}{\href{https://openreview.net/forum?id=wRImV3kfR1}{Paper}\sep\href{https://github.com/Chi-Shan0707/token-verification-mirage}{Code}}
+\begin{itemize}
+  \item Shows that evaluation-protocol choices alone shift apparent verification AUROC of LLM math traces by up to \textbf{0.18}.
+  \item Under controlled scoring, shallow token statistics reach only \textbf{0.60--0.75} AUROC; final-token entropy drops from 0.72--0.75 to chance (0.47--0.48).
+\end{itemize}
+
+\section*{Research Experience}
+\entry{Research Intern, \href{https://www.sqz.ac.cn/}{Shanghai Qi Zhi Institute}}{Shanghai, China}{Advised by \href{https://sites.google.com/view/alexmlamb}{Alex Lamb}}{Sep.\ 2026 -- Present}
+\vspace{3pt}
+\entry{Visiting Student, \href{https://msc.berkeley.edu/}{Mechanical Systems Control Lab}}{Berkeley, CA}{University of California, Berkeley}{Jul.\ 2026 -- Aug.\ 2026}
+\begin{itemize}
+  \item Studied robot hardware interfaces and explored dexterous-hand grasping in simulation.
+\end{itemize}
+
+\section*{Selected Projects}
+\project{\href{https://github.com/Chi-Shan0707/code-not-text}{code-not-text}}{cross-domain measurement study, 31{,}040 reasoning runs}{\href{https://chi-shan0707.github.io/code-not-text/demo/}{Demo}}
+\begin{itemize}
+  \item Selecting among 64 candidates with cheap reasoning-trace features changes pass@1 by \textbf{+10.0}\,pp (math), \textbf{+8.0}\,pp (science), and \textbf{$-$0.6}\,pp (code); rules out five alternative explanations for the coding failure.
+\end{itemize}
+\vspace{3pt}
+\project{\href{https://github.com/Chi-Shan0707/TinyLoRA-GRPO-Coder}{TinyLoRA-GRPO-Coder}}{RL post-training for code generation}{}
+\begin{itemize}
+  \item Trains 32 shared scalars of Qwen2.5-Coder-3B with GRPO, rewarded by real \texttt{g++} compile-and-run outcomes.
+\end{itemize}
+
+\section*{Honors, Talks \& Service}
+\textbf{Shanghai Municipal Scholarship}\hfill 2025--2026\\[1pt]
+\textbf{Founder \& Organizer}, \href{https://fdu-modern-algorithms-seminar.github.io/}{Fudan Modern Algorithms Seminar}, Fudan University\hfill Fall 2026\\[1pt]
+\textbf{Reviewer}, \href{https://ai4math2026.github.io/}{ICML 2026 Workshop on AI for Math (AI4Math)}\hfill 2026\\[1pt]
+\textbf{Talk}, \href{https://yuhanchi.github.io/files/From\%20Bandits\%20to\%20PPO.pdf}{\textit{Reinforcement Learning: From Bandits to PPO}}, Fudan University\hfill Apr.\ 2026\\[1pt]
+\textbf{First Prize}, National Olympiad in Informatics in Provinces (NOIP), Shanghai\hfill 2023
+
+\section*{Skills}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l@{\hspace{1.2em}}X@{}}
+Programming & Python, C++, C \\
+ML          & PyTorch, Machine Learning, Reinforcement Learning, Generative Models \\
+Tools       & Git, Linux, LaTeX \\
+Languages   & Chinese (native), English (fluent) \\
+\end{tabularx}
+
+\section*{Selected Coursework}
+Mathematical Analysis I, II (A, A+) \sep Advanced Algebra I, II (A$-$, A) \sep Analytic Geometry (A) \sep Programming (A) \sep Introduction to AI (A) \sep Foundations of Software for AI (A)
+
+\section*{Open Source \& Community}
+\textbf{Founder}, \href{https://github.com/Chi-Shan0707/fdu-opensource-initiative}{Fudan Open Source Initiative}\\[1pt]
+\textbf{Projects}:
+\href{https://fduguidebook.com/}{FDUGuideBook},
+\href{https://fdu-sharing.vercel.app/}{FDU-Sharing},
+\href{https://crys-chen.github.io/ic-guide/}{ic-guide},
+\href{https://chi-shan0707.github.io/github-unflag-playbook-cn}{github-unflag-playbook-cn}
+
+\end{document}

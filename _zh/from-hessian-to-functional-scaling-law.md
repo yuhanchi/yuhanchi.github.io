@@ -11,16 +11,14 @@ preview_image: "/assets/img/posts/from-hessian-to-functional-scaling-law/functio
 preview_alt: "Functional Scaling Law 上方的三幅小图：(1) Hessian 特征值按幂律衰减，前 M 个方向被训练，其余停在初值；(2) 各方向的指数衰减叠加成幂律学习曲线；(3) 常数与衰减学习率下的期望损失，高出无噪声 GD 的部分标为残留噪声。每幅图与下方公式中对应的项同色。"
 ---
 
-从最基础的损失函数分析出发，一步一步往下推，能把我们带到 scaling law 的哪一步？我们又会在哪里卡住？卡住又说明了什么？
+从最基础的损失函数分析出发，一步一步往下推，能把我们带到 scaling law 的哪一步？我们要做哪些基本假设才能推下去？我们又会在哪里卡住？卡住又说明了什么？
 
 先说整条路线。泰勒展开告诉我们，极小点附近的损失是一个二次型，于是 GD 可以沿 Hessian 的每个特征方向单独求解。模型容量有限，最简单的刻画是：模型只能学有限个特征方向，不妨就是前 $$M$$ 个。再假设谱按幂律衰减，就能一路推出训练时间和模型大小的幂律。
 
 从 GD 换成 SGD 时，我们要算的是损失的期望，还缺梯度噪声的方差：不知道它，二阶矩的递推就无法闭合。于是我们挑一个足够简单、又和 Hessian 二次型分析完全吻合的模型（高斯线性回归），让这个方差可以算出来。递推随之闭合，再用线性 ODE 作连续近似，解出来就是一个带“遗忘核”的积分。最后留下两个更难的数学问题，它们的答案就是论文里最核心的那个式子。
 
-我会尽量不跳步：每个式子都有编号，式子里出现的字母，我会在它第一次出现的地方重新说明一遍，而不是让你回头翻符号表。
-
-<figure>
-  <a href="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.svg' | relative_url }}" title="打开矢量图"><img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png' | relative_url }}" alt="Functional Scaling Law 上方的三幅小图：(1) Hessian 特征值按幂律衰减，前 M 个方向被训练，其余停在初值；(2) 各方向的指数衰减叠加成幂律学习曲线；(3) 常数与衰减学习率下的期望损失，高出无噪声 GD 的部分标为残留噪声。每幅图与下方公式中对应的项同色。" width="1800" height="990" loading="lazy"></a>
+<figure class="figure-wide">
+  <a href="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.svg' | relative_url }}" title="打开矢量图"><img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png' | relative_url }}" alt="Functional Scaling Law 上方的三幅小图：(1) Hessian 特征值按幂律衰减，前 M 个方向被训练，其余停在初值；(2) 各方向的指数衰减叠加成幂律学习曲线；(3) 常数与衰减学习率下的期望损失，高出无噪声 GD 的部分标为残留噪声。每幅图与下方公式中对应的项同色。" width="2160" height="1116" loading="lazy"></a>
   <figcaption><strong>图 1.</strong> 用一张图概括本文的路线。(1) 有限模型只学 Hessian 的前 \(M\) 个方向，没被训练的尾部留下容量下限 \(M^{-s\beta}\)（第 3–4 节）。(2) 每个方向指数衰减，幂律谱让它们的和变成幂律 \((1+t)^{-s}\)（第 4 节）。(3) 在 SGD 下，时刻 \(r\) 注入的噪声经遗忘核逐渐消退，所以 \(t\) 时刻的损失取决于整个学习率调度 \(\gamma(\cdot)\)：末段衰减 \(\gamma\) 能去掉常数学习率一直保留的噪声（第 5–10 节）。式 (43) 的每一项与对应小图同色。曲线是示意图，取 \(\beta=2\)、\(s=1/2\)；第 3 幅图是对式 (43) 后两项的数值计算。</figcaption>
 </figure>
 
@@ -565,11 +563,25 @@ $$
 
 这里把正的 $$\sigma^2$$ 视为固定。学习率大一些，内禀时间就走得更远，但训练快结束时仍在注入更多噪声。让学习率下降，可以减弱后期的注入，让早先的噪声继续消退。这就是为什么要保留整个积分：累计步长告诉我们梯度流走了多远，有效学习率的历史告诉我们还有多少噪声留了下来。
 
+
+## 11. In Retrospect
+
+一路走来，我们很多东西推得其实是自然的，有的却恰恰相反。
+
+1. 我们一直在分析向量型的参数，但实际上，我们真的能把所有参数都拉直到一个向量上吗？
+2. 整个推导都太过数学化了。不是说数学不好，而就是因为太过像数学一样干净，反而让人有些慌：
+   - 比如，我们需要 $$\theta$$ 落在 $$\theta^\star$$ 足够小的邻域里，才能做泰勒展开。
+   - 比如，我们在分析时做了两条幂律假设：$$\lambda_i \asymp i^{-\beta}$$，以及 $$\lvert\theta_i^\star\rvert \asymp i^{-1/2}\lambda_i^{(s-1)/2} \asymp i^{-(1+(s-1)\beta)/2}$$（即第 4 节式 (11) 中的 $$a_i=\tfrac12\lambda_i(\theta_i^\star)^2 \asymp i^{-1-s\beta}$$）。其中 $$\beta$$ 是 model-capacity index，$$s$$ 是 task-difficulty index——这背后似乎承接了一些 kernel regression 的理论研究，也来自已有论文对深度网络 Hessian 幂律谱的观测（例如 [Xie 等，*On the Power-Law Hessian Spectrums in Deep Learning*](https://arxiv.org/abs/2201.13011)）。这就容易让人好生疑惑：先有观测，再有类似的数学洞察，再用这样的数学去说明其他观测，总会觉得很奇怪。虽然牛顿力学也是这么出来的，但显然后者更加大道至简。
+   - 比如，我们得选取一个特定的模型（高斯线性回归），才能去研究噪声的影响。虽然他们用的是小模型，但也确实放到了大模型上去拟合；一方面，从数学上确实能看到它能解释一些现象，另一方面，也拟合得很好。但我仍然觉得这有点不对——这种解释，还是不够本质。
+
+我会觉得，要研究这背后的科学，应该采用数学的方法，但物理的视角。太过数学，虽然很“第一性原理”，却总让人觉得有种疏离。不过，我还是很欣赏这篇工作给的 insight 的。
+
 ---
 
 ## 参考文献
 
 - Li, B., Chen, F., Huang, Z., Wang, L., & Wu, L. (2025). [Functional Scaling Laws in Kernel Regression: Loss Dynamics and Learning Rate Schedules](https://arxiv.org/abs/2509.19189). *arXiv:2509.19189*.
+- Xie, Z., Tang, Q.-Y., Cai, Y., Sun, M., & Li, P. (2022). [On the Power-Law Hessian Spectrums in Deep Learning](https://arxiv.org/abs/2201.13011). *arXiv:2201.13011*.
 
 <details>
 <summary>Cite this post</summary>

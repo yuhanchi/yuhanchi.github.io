@@ -10,16 +10,14 @@ preview_image: "/assets/img/posts/from-hessian-to-functional-scaling-law/functio
 preview_alt: "Three panels above the Functional Scaling Law. (1) Hessian eigenvalues decaying as a power law, with the first M directions trained and the rest left at initialization. (2) Single-direction exponential decays that add up to a power-law learning curve. (3) Expected loss under a constant and a decayed learning-rate schedule, with the gap above noiseless GD shaded as surviving noise. Each panel is colored like its term in the law below."
 ---
 
-How far can a basic analysis of the loss function take us in explaining a scaling law? Where do we get stuck, and what does being stuck tell us?
+How far can a basic analysis of the loss function take us in explaining a scaling law? What basic assumptions do we have to make to keep going? Where do we get stuck, and what does being stuck tell us?
 
 Here is the whole route. A Taylor expansion tells us that near a minimum the loss is a quadratic, so gradient descent can be solved one Hessian eigendirection at a time. A model has finite capacity, and the simplest way to say that is: it can learn only finitely many directions, say the first $$M$$. If we also assume the spectrum decays as a power law, we get power laws in both training time and model size.
 
 When we switch from GD to SGD, we want the expected loss, and we are missing the variance of the gradient noise: without it, the recursion for second moments cannot close. So we pick a model that is simple enough, and consistent with the Hessian analysis (Gaussian linear regression), where this variance can be computed. The recursion closes, a linear ODE gives a continuous approximation, and its solution is an integral with a "forgetting kernel". At the end two harder mathematical problems remain, and their answer is the central formula of the paper.
 
-I will try not to skip steps. Every equation is numbered, and I re-explain each symbol where it first appears, instead of sending you back to the notation table.
-
-<figure>
-  <a href="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.svg' | relative_url }}" title="Open scalable figure"><img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png' | relative_url }}" alt="Three panels above the Functional Scaling Law. (1) Hessian eigenvalues decaying as a power law, with the first M directions trained and the rest left at initialization. (2) Single-direction exponential decays that add up to a power-law learning curve. (3) Expected loss under a constant and a decayed learning-rate schedule, with the gap above noiseless GD shaded as surviving noise. Each panel is colored like its term in the law below." width="1800" height="990" loading="lazy"></a>
+<figure class="figure-wide">
+  <a href="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.svg' | relative_url }}" title="Open scalable figure"><img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png' | relative_url }}" alt="Three panels above the Functional Scaling Law. (1) Hessian eigenvalues decaying as a power law, with the first M directions trained and the rest left at initialization. (2) Single-direction exponential decays that add up to a power-law learning curve. (3) Expected loss under a constant and a decayed learning-rate schedule, with the gap above noiseless GD shaded as surviving noise. Each panel is colored like its term in the law below." width="2160" height="1116" loading="lazy"></a>
   <figcaption><strong>Figure 1.</strong> The route of this post in one picture. (1) A finite model learns only the top \(M\) Hessian directions; the untouched tail leaves the capacity floor \(M^{-s\beta}\) (Sections 3–4). (2) Each direction decays exponentially, and a power-law spectrum turns their sum into the power law \((1+t)^{-s}\) (Section 4). (3) Under SGD, noise injected at time \(r\) fades through a forgetting kernel, so the loss at \(t\) depends on the whole schedule \(\gamma(\cdot)\): decaying \(\gamma\) at the end removes noise that a constant rate keeps (Sections 5–10). Each term of Eq. (43) is drawn in the color of its panel. Curves are schematic, with \(\beta=2\), \(s=1/2\); panel 3 evaluates the last two terms of Eq. (43) numerically.</figcaption>
 </figure>
 
@@ -564,11 +562,24 @@ $$
 
 I treat the positive $$\sigma^2$$ as fixed. A larger rate lets us travel further in intrinsic time, but it keeps injecting more noise at the end. A decaying schedule can slow that injection while the earlier noise fades. This is why we keep the full integral: the cumulative step size tells us how far gradient flow has gone, and the history of the effective rate tells us how much noise survives.
 
+## 11. In Retrospect
+
+Looking back along the whole derivation, many steps came out naturally, while others felt quite the opposite.
+
+1. Throughout the derivation, we treated the parameters as a single vector—but can we really flatten all the parameters of a neural network into one vector?
+2. The whole derivation feels too mathematical. Not that mathematics is bad, but precisely because it is so mathematically clean, it makes me a little uneasy:
+   - For instance, we need $$\theta$$ to lie in a sufficiently small neighborhood of $$\theta^\star$$ just to justify the Taylor expansion.
+   - For instance, we made two power-law assumptions in the analysis: $$\lambda_i \asymp i^{-\beta}$$ and $$\lvert\theta_i^\star\rvert \asymp i^{-1/2}\lambda_i^{(s-1)/2} \asymp i^{-(1+(s-1)\beta)/2}$$ (that is, $$a_i=\tfrac12\lambda_i(\theta_i^\star)^2 \asymp i^{-1-s\beta}$$ in Eq. (11) of Section 4). Here $$\beta$$ is the model-capacity index and $$s$$ is the task-difficulty index—this seems to draw on a line of kernel-regression theory as well as earlier empirical observations of power-law Hessian spectra in deep networks (e.g., [Xie et al., *On the Power-Law Hessian Spectrums in Deep Learning*](https://arxiv.org/abs/2201.13011)). That easily makes one pause: starting from observations, turning them into similar mathematical insights, and then using that math to explain other observations always feels a little strange. Newtonian mechanics emerged in a similar way, of course, yet it is far simpler and more fundamental.
+   - For instance, we had to pick a specific model (Gaussian linear regression) just to analyze the effect of noise. Although the paper starts from a small model and still fits large models well—on the one hand, we can see mathematically that it explains some real phenomena, and on the other hand, the fits are very good—I still feel something is off. That kind of explanation does not feel fundamental enough.
+
+I think studying the science behind this calls for mathematical methods, but a physicist's perspective. Being overly mathematical may look very "first-principles", yet it leaves a sense of distance. Still, I genuinely appreciate the insights this work offers.
+
 ---
 
 ## References
 
 - Li, B., Chen, F., Huang, Z., Wang, L., & Wu, L. (2025). [Functional Scaling Laws in Kernel Regression: Loss Dynamics and Learning Rate Schedules](https://arxiv.org/abs/2509.19189). *arXiv:2509.19189*.
+- Xie, Z., Tang, Q.-Y., Cai, Y., Sun, M., & Li, P. (2022). [On the Power-Law Hessian Spectrums in Deep Learning](https://arxiv.org/abs/2201.13011). *arXiv:2201.13011*.
 
 <details>
 <summary>Cite this post</summary>

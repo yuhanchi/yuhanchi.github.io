@@ -29,6 +29,10 @@ GPA **3.98 / 4.00** · Rank **3 / 228**
 
 ## Research Experience
 
+**Research Intern**, [Shanghai Qi Zhi Institute](https://www.sqz.ac.cn/) <span class="cv-date">Sep 2026 – present</span><br>
+Advised by [Alex Lamb](https://sites.google.com/view/alexmlamb).
+{: .cv-entry}
+
 **Visiting Student**, [Mechanical Systems Control Lab](https://msc.berkeley.edu/), UC Berkeley <span class="cv-date">Jul – Aug 2026</span><br>
 Studied robot hardware interfaces and explored dexterous-hand grasping in simulation.
 {: .cv-entry}
@@ -47,6 +51,8 @@ Studied robot hardware interfaces and explored dexterous-hand grasping in simula
 
 ## Honors, Talks & Service
 
+- **Shanghai Municipal Scholarship**, 2025–2026
+- **Founder & Organizer**, [Fudan Modern Algorithms Seminar](https://fdu-modern-algorithms-seminar.github.io/), Fudan University, Fall 2026
 - **Reviewer**, [ICML 2026 Workshop on AI for Math (AI4Math)](https://ai4math2026.github.io/), 2026
 - **Talk**, [*Reinforcement Learning: From Bandits to PPO*](/files/From%20Bandits%20to%20PPO.pdf), Fudan University, Apr 2026
 - **First Prize**, National Olympiad in Informatics in Provinces (NOIP), Shanghai, 2023
