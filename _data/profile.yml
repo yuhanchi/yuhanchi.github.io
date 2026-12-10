@@ -110,6 +110,10 @@ projects:
       - { name: Code, url: "https://github.com/Chi-Shan0707/TinyLoRA-GRPO-Coder" }
 
 talks:
+  - title: "Compression Algorithms"
+    venue: Fudan Modern Algorithms Seminar, Fudan University
+    date: Oct 2026
+    url: "https://fdu-modern-algorithms-seminar.github.io/compression/#1.0"
   - title: "From Bandits to PPO: an RL prerequisite seminar"
     venue: Fudan University
     date: Apr 2026
