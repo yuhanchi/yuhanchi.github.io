@@ -33,7 +33,8 @@ links:
     label: "@shan_07_07"
   - name: Xiaohongshu
     url: https://www.xiaohongshu.com/user/profile/68c74ff7000000001901ffeb
-    label: Xiaohongshu profile
+    label: "Xiaohongshu: yuhanchi_xhs"
+    qr_url: /assets/img/xiaohongshu-qr.jpg
   - name: WeChat
     url: /assets/img/wechat-qr.png
     label: "WeChat ID: Yushanhan07 (click for QR code)"

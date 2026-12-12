@@ -1,0 +1,3 @@
+{%- for l in profile.links -%}
+<span class="profile-link"><a href="{{ l.url | relative_url }}" title="{{ l.label | escape }}">{{ l.name }}</a>{% if l.qr_url %} (<a href="{{ l.qr_url | relative_url }}" aria-label="{{ l.name | escape }} QR code" title="Scan or save to find me on {{ l.name | escape }}">QR code</a>){% endif %}</span>{% unless forloop.last %}<span class="sep" aria-hidden="true"> · </span>{% endunless %}
+{%- endfor -%}

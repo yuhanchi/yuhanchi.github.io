@@ -74,6 +74,7 @@ ul.post-list, ul.project-list, ol.pub-list, ul.exp-list, ul.misc-list { list-sty
 .profile-role { color: var(--muted); line-height: 1.45; margin: 0 0 .45rem; }
 .profile-role a { color: inherit; text-decoration: none; }
 .profile-role a:hover { color: var(--accent); }
+.profile-link { display: inline-block; }
 .profile-links { margin: 0 0 .7rem; }
 .profile-links a { color: var(--accent); text-decoration: none; }
 .profile-links a:hover { text-decoration: underline; text-underline-offset: .2em; }
