@@ -7,7 +7,7 @@
       <h1 class="profile-name">{{ profile.name }} <span class="native" lang="zh">{{ profile.native_name }}</span></h1>
       <p class="profile-role">{{ profile.role }} · <a href="{{ profile.affiliation_url }}">{{ profile.affiliation }}</a></p>
       <p class="profile-links">
-        {%- include parts/profile-links.html -%}
+        {%- include parts/profile-links.html location="about" -%}
       </p>
       <div class="profile-bio prose">
         {%- capture about_md %}{% include about.md %}{% endcapture %}

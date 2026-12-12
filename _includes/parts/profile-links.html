@@ -1,3 +1,11 @@
 {%- for l in profile.links -%}
-<span class="profile-link"><a href="{{ l.url | relative_url }}" title="{{ l.label | escape }}">{{ l.name }}</a>{% if l.qr_url %} (<a href="{{ l.qr_url | relative_url }}" aria-label="{{ l.name | escape }} QR code" title="Scan or save to find me on {{ l.name | escape }}">QR code</a>){% endif %}</span>{% unless forloop.last %}<span class="sep" aria-hidden="true"> · </span>{% endunless %}
+<span class="profile-link{% if l.qr_url %} has-qr{% endif %}">
+  {%- assign contact_id = 'contact-' | append: include.location | append: '-' | append: forloop.index -%}
+  <a href="{{ l.url | relative_url }}" title="{{ l.label | escape }}"{% if l.qr_url %} style="anchor-name: --{{ contact_id }}"{% endif %}>{{ l.name }}</a>
+  {%- if l.qr_url -%}
+  <span class="contact-card" style="position-anchor: --{{ contact_id }}" aria-hidden="true">
+    <svg viewBox="650 1010 280 280"><image href="{{ l.qr_url | relative_url }}" width="987" height="1347" /></svg>
+  </span>
+  {%- endif -%}
+</span>{% unless forloop.last %}<span class="sep" aria-hidden="true"> · </span>{% endunless %}
 {%- endfor -%}

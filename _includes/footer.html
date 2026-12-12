@@ -1,6 +1,6 @@
 <footer class="site-footer">
   <p class="footer-links">
-    {%- include parts/profile-links.html -%}
+    {%- include parts/profile-links.html location="footer" -%}
     <span class="sep" aria-hidden="true"> · </span><a href="{{ '/feed.xml' | relative_url }}">RSS</a>
   </p>
   <p class="footer-copy">© {{ site.time | date: "%Y" }} {{ profile.name }}</p>
