@@ -79,11 +79,11 @@ ul.post-list, ul.project-list, ol.pub-list, ul.exp-list, ul.misc-list { list-sty
 .profile-links a { color: var(--accent); text-decoration: none; }
 .profile-links a:hover { text-decoration: underline; text-underline-offset: .2em; }
 /* The contact link navigates normally; its QR appears on hover or focus. */
-.contact-card { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; width: 12rem; max-width: calc(100vw - 2rem); padding: .5rem; border: 1px solid var(--line); border-radius: 3px; background: white; box-shadow: 0 6px 20px rgba(31, 42, 58, .1); }
+.contact-card { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; width: 18rem; max-width: calc(100vw - 2rem); padding: .5rem; border: 1px solid var(--line); border-radius: 3px; background: white; box-shadow: 0 6px 20px rgba(31, 42, 58, .1); }
 .has-qr:hover .contact-card, .has-qr:focus-within .contact-card { display: block; }
-.contact-card svg { display: block; width: 100%; height: auto; }
+.contact-card img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
 @supports (top: anchor(bottom)) {
-  .contact-card { top: calc(anchor(bottom) + .5rem); left: clamp(1rem, calc(anchor(center) - 6rem), calc(100vw - 13rem)); transform: none; }
+  .contact-card { top: calc(anchor(bottom) + .5rem); left: clamp(1rem, calc(anchor(center) - 9rem), calc(100vw - 19rem)); transform: none; }
   .site-footer .contact-card { top: auto; bottom: calc(anchor(top) + .5rem); }
 }
 .profile-bio { max-width: none; }

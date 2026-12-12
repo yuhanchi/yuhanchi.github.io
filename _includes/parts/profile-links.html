@@ -4,7 +4,7 @@
   <a href="{{ l.url | relative_url }}" title="{{ l.label | escape }}"{% if l.qr_url %} style="anchor-name: --{{ contact_id }}"{% endif %}>{{ l.name }}</a>
   {%- if l.qr_url -%}
   <span class="contact-card" style="position-anchor: --{{ contact_id }}" aria-hidden="true">
-    <svg viewBox="650 1010 280 280"><image href="{{ l.qr_url | relative_url }}" width="987" height="1347" /></svg>
+    <img src="{{ l.qr_url | relative_url }}" alt="" width="987" height="1347">
   </span>
   {%- endif -%}
 </span>{% unless forloop.last %}<span class="sep" aria-hidden="true"> · </span>{% endunless %}
