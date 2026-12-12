@@ -110,22 +110,41 @@ projects:
     links:
       - { name: Code, url: "https://github.com/Chi-Shan0707/TinyLoRA-GRPO-Coder" }
 
-talks:
-  - title: "Compression Algorithms"
+# Most recent first. Use the selection date for awards and the start date for roles.
+activities:
+  - kind: Talk
+    when: Oct 2026
+    title: Compression Algorithms
     venue: Fudan Modern Algorithms Seminar, Fudan University
-    date: Oct 2026
     url: "https://fdu-modern-algorithms-seminar.github.io/compression/#1.0"
-  - title: "From Bandits to PPO: an RL prerequisite seminar"
+  - kind: Service
+    when: Fall 2026
+    role: Founder & Organizer
+    title: Fudan Modern Algorithms Seminar
+    venue: School of Mathematical Sciences, Fudan University
+    url: https://fdu-modern-algorithms-seminar.github.io/
+  - kind: Honor
+    when: Sep 2026
+    title: Shanghai Municipal Scholarship (2025–2026 academic year)
+  - kind: Service
+    when: Sep 2026 – present
+    role: Assistant Counselor for the 2026 undergraduate cohort
+    title: School of Mathematical Sciences, Fudan University
+  - kind: Service
+    when: Jun 2026
+    role: Founder
+    title: Fudan Open Source Initiative
+    url: https://github.com/Chi-Shan0707/fdu-opensource-initiative
+  - kind: Service
+    when: May–Jun 2026
+    role: Reviewer
+    title: AI for Math Workshop (AI4Math) at ICML 2026
+    url: https://ai4math2026.github.io/
+  - kind: Talk
+    when: Apr 2026
+    title: "From Bandits to PPO: an RL prerequisite seminar"
     venue: Fudan University
-    date: Apr 2026
     url: /files/From%20Bandits%20to%20PPO.pdf
-
-service:
-  - Reviewer, ICML 2026 Workshop on AI for Math (AI4Math)
-  - Assistant Counselor (2026 Undergraduate Cohort), School of Mathematical Sciences, Fudan University
-  - Founder &amp; Organizer, <a href="https://fdu-modern-algorithms-seminar.github.io/">Fudan Modern Algorithms Seminar</a>, School of Mathematical Sciences, Fudan University, Fall 2026
-  - Founder, Fudan Open Source Initiative
-
-honors:
-  - Shanghai Municipal Scholarship, 2025–2026
-  - First Prize, National Olympiad in Informatics in Provinces (NOIP), Shanghai, 2023
+  - kind: Honor
+    when: "2023"
+    title: First Prize, National Olympiad in Informatics in Provinces (NOIP), Shanghai

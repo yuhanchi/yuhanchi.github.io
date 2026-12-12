@@ -4,5 +4,5 @@
 - id: scholar
   name: Scholar
   blurb: Classic academic homepage with a Chinese ink landscape, deep teal accents and EB Garamond.
-  swatches: ["#fefefc", "#232f30", "#28575b", "#dce2df"]
+  swatches: ["#fcfbf8", "#232f30", "#28575b", "#cfd8d3"]
   fonts: "family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=EB+Garamond+SC:wght@400;500"

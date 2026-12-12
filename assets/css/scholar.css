@@ -1,9 +1,9 @@
 /* Scholar — ivory paper, ink landscape, EB Garamond, small caps */
 :root {
-  --bg: #fefefc;
+  --bg: #fcfbf8;
   --text: #232f30;
-  --muted: #556667;
-  --line: #dce2df;
+  --muted: #485d5c;
+  --line: #cfd8d3;
   --accent: #28575b;
   --code-bg: #f2f5f3;
   --selection: rgba(40, 87, 91, .16);
@@ -12,70 +12,158 @@
   --font-sc: "EB Garamond SC", "EB Garamond", Garamond, serif;
   --fs: 1.2rem;
   --lh: 1.6;
-  --page: 64rem;
-  --measure: 60rem;     /* posts and the writing index */
-  --narrow: 52rem;      /* about and cv: short lines, list-like content */
-  --photo-w: 15rem;
+  --measure: 52rem;
+  --page: calc(var(--measure) + 2 * var(--pad-x));
+  --photo-w: clamp(11rem, 26vw, 15rem);
 }
-.post, .writing { margin-inline: auto; }
-.about, .cv { max-width: var(--narrow); margin-inline: auto; }
-.masthead { padding-bottom: .7rem; border-bottom: 1px solid var(--accent); }
-.brand { font-family: var(--font-sc); font-weight: 500; font-size: 1.3rem; letter-spacing: .04em; color: var(--accent); }
-.nav { font-size: 1.05rem; }
-.nav a[aria-current] { color: var(--text); border-bottom: 1px solid var(--accent); }
+.masthead { align-items: center; padding-bottom: .55rem; }
+.brand { display: inline-flex; align-items: center; gap: .55rem; font-size: 1.36rem; font-weight: 500; letter-spacing: .02em; }
+.seal { width: 1.12em; height: 1.12em; transform: rotate(-3deg); }
+.nav { font-size: 1.08rem; gap: .35rem 1.6rem; }
+.nav a[aria-current] { color: var(--accent); box-shadow: inset 0 -1px var(--accent); }
 
-/* Anchor the boat (57% across, 72% down the painting) to the portrait. */
+/* The banks and boat share one panoramic painting. Keep the ink in the
+   margins as the page moves past it, with a lighter wash behind the text. */
 @media screen {
-  .k-about { isolation: isolate; }
-  .k-about .masthead { border-bottom: 0; }
-  .profile-photo { position: relative; }
-  .profile-photo::before {
-    content: "";
-    position: absolute;
+  html { background: var(--bg); }
+  .s-scholar { isolation: isolate; }
+  .wrap { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+  #main { flex: 1; }
+  .landscape {
+    --painting: url("../img/solitary-angler.webp");
+    --margin: max(0px, (100vw - var(--measure)) / 2);
+    position: fixed;
+    inset: 0;
     z-index: -1;
     pointer-events: none;
-    width: 116rem;
-    aspect-ratio: 3;
-    top: calc(100% + 3.5rem);
-    left: 50%;
-    transform: translate(-57%, -72%);
-    background: url("../img/solitary-angler.webp") center / cover no-repeat;
-    filter: brightness(1.025);
-    opacity: .36;
-    /* Soften the mountains beneath the text while keeping the boat distinct. */
-    mask-image: linear-gradient(90deg, transparent, black 10% 62%, #0008 68% 93%, transparent),
-                linear-gradient(transparent, black 18% 80%, transparent);
-    mask-composite: intersect;
+    overflow: hidden;
+    mix-blend-mode: multiply;
+  }
+  .mountains, .landscape::before, .angler {
+    position: absolute;
+    background: var(--painting) no-repeat;
+    filter: brightness(1.035);
+  }
+  .mountains {
+    --fade: min(var(--margin), 78%);
+    right: 0;
+    bottom: 6%;
+    height: clamp(28rem, 79vh, 58rem);
+    max-height: 95%;
+    aspect-ratio: 1;
+    background-position: right center;
+    background-size: auto 100%;
+    mask-image: linear-gradient(to left, #000, #000b calc(var(--fade) * .6), #0002 var(--fade), #0001 85%, transparent);
+  }
+  .mountains::after {
+    content: "";
+    position: absolute;
+    inset: 20% -25% 20% 0;
+    background: radial-gradient(ellipse 50% 18% at 55% 40%, #fff9, transparent),
+                radial-gradient(ellipse 42% 13% at 80% 65%, #fffa, transparent);
+  }
+  .landscape::before {
+    content: "";
+    left: 0;
+    bottom: 18%;
+    height: min(51vh, 38rem);
+    aspect-ratio: .55;
+    background-size: auto 100%;
+    opacity: .5;
+    mask-image: linear-gradient(to right, #000, transparent);
+  }
+  /* Crop the fisherman and his reflection from the 2172 × 724 original. */
+  .angler {
+    left: max(5rem, var(--margin) * .48);
+    top: 82%;
+    width: clamp(11rem, var(--margin) * 1.08, 23rem);
+    aspect-ratio: 440 / 190;
+    background-size: 493.64% auto;
+    background-position: 55.43% 86.14%;
+    mask-image: radial-gradient(ellipse, #000 53%, transparent 72%);
+    translate: -50% -50%;
+    opacity: .64;
+  }
+  .k-post .landscape { opacity: .68; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .mountains::after { animation: mist 28s ease-in-out infinite alternate; }
+  .angler { animation: drift 16s ease-in-out infinite alternate; }
+  /* A ripple starts where the fishing line meets the water. */
+  .angler::after {
+    content: "";
+    position: absolute;
+    left: 27.7%;
+    top: 53.7%;
+    width: 39%;
+    height: 12%;
+    border: 1px solid var(--muted);
+    border-radius: 50%;
+    animation: ripple 8s ease-out infinite;
   }
 }
-@media screen and (max-width: 64rem) {
-  .k-about .wrap { overflow-x: clip; }
+@keyframes mist {
+  from { transform: translate(-24%, 3%); opacity: .4; }
+  to { transform: translate(10%, -4%); opacity: 1; }
 }
-@media screen and (max-width: 680px) {
-  .profile-photo::before {
-    width: max(34rem, 135vw);
-    left: calc(50vw - var(--pad-x) + 7rem);
-    top: calc(100% + 1.45rem);
-    mask-image: linear-gradient(transparent, black 20% 80%, transparent);
-  }
+@keyframes drift {
+  from { transform: translate(-5px, 1px); }
+  to { transform: translate(6px, -1px); }
+}
+@keyframes ripple {
+  0% { transform: translate(-50%, -50%) scale(.08); opacity: 0; }
+  12% { opacity: .38; }
+  78%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
-.profile-name { font-weight: 500; font-size: 2.35rem; letter-spacing: -.005em; }
-.profile-name .native { color: var(--accent); }
+.profile-name { font-weight: 500; font-size: 2.65rem; letter-spacing: -.005em; }
+.profile-name .native { color: var(--accent); font-size: .52em; letter-spacing: .08em; }
 .profile-role { font-style: italic; font-size: 1.08rem; }
 .profile-photo img { box-shadow: 0 0 0 1px var(--line), 6px 6px 0 -1px var(--line); }
 .block-title, .cv-body h2 { font-family: var(--font-sc); font-weight: 500; font-size: 1.32rem; letter-spacing: .03em; color: var(--accent); border-bottom-color: var(--line); }
 .pub-title { font-weight: 600; font-size: 1.04em; }
 .pub-venue { font-style: italic; }
 .pub-venue em { font-style: italic; }
-.misc-kind, .post-cat, .post-nav-label { font-family: var(--font-sc); font-size: .9rem; font-weight: 500; letter-spacing: .04em; text-transform: lowercase; }
+.misc-kind, .post-cat, .post-nav-label { font-family: var(--font-sc); font-weight: 500; letter-spacing: .04em; font-variant-caps: all-small-caps; text-transform: none; font-size: 1rem; }
 .page-title, .post-header .post-title { font-weight: 500; letter-spacing: -.005em; }
 .post-header .post-title { font-size: 2.4rem; }
 .post-lede { font-style: italic; }
+.post-title, .post-lede, .pub-title { text-wrap: pretty; }
+:lang(zh-CN) .post .prose { line-height: 1.8; }
+:lang(zh-CN) .post-lede { font-style: normal; }
 .prose h2 { font-weight: 600; }
 .prose blockquote { border-left-color: var(--accent); }
 .year-title { font-family: var(--font-sc); font-weight: 500; color: var(--accent); }
 .search .page-lede { font-style: italic; }
 .search-input { letter-spacing: .01em; }
 .search-kbd { letter-spacing: .06em; }
-@media (max-width: 680px) { .profile-photo { width: 13rem; } }
+@media screen and (max-width: 71rem) {
+  .angler { opacity: .18; }
+  .landscape::before { opacity: .24; }
+}
+@media screen and (max-width: 62rem) {
+  .mountains {
+    top: 9%;
+    width: min(100%, 32rem, 94vh);
+    height: auto;
+    bottom: auto;
+    opacity: .29;
+    mask-image: linear-gradient(to left, #000, #0006 30%, transparent 94%);
+  }
+}
+@media (max-width: 680px) {
+  .masthead { gap: .5rem 1rem; margin-bottom: 1.35rem; }
+  .nav { width: 100%; justify-content: space-between; gap: .3rem; font-size: 1rem; }
+  .profile { grid-template-columns: 32% minmax(0, 1fr); gap: 1rem; align-items: center; }
+  .profile-main { display: contents; }
+  .profile-photo { width: 100%; margin: 0; grid-row: span 2; }
+  .profile-name { font-size: clamp(1.7rem, 7.5vw, 2.35rem); align-self: end; margin: 0; }
+  .profile-name .native { display: block; margin: .45rem 0 0; font-size: .64em; }
+  .profile-role { align-self: start; margin: 0; font-size: 1rem; line-height: 1.35; }
+  .profile-links, .profile-bio { grid-column: 1 / -1; }
+  .profile-links { margin: 0; font-size: clamp(.94rem, 4.5vw, 1.09rem); text-wrap: balance; }
+  .post-header .post-title { font-size: 2rem; }
+}

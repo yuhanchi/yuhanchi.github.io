@@ -1,7 +1,14 @@
 <body class="s-scholar k-{{ page.kind }}">
+  <div class="landscape" aria-hidden="true">
+    <div class="mountains"></div>
+    <div class="angler"></div>
+  </div>
   <div class="wrap">
     <header class="masthead">
-      <a class="brand" href="{{ base }}/">{{ profile.name }}</a>
+      <a class="brand" href="{{ base }}/">
+        <img class="seal" src="{{ '/assets/img/chi-seal.svg' | relative_url }}" width="24" height="24" alt="">
+        {{ profile.name }}
+      </a>
       {% include nav.html %}
     </header>
     <main id="main">
