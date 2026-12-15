@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从二次型 Hessian 到 Functional Scaling Law</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{--ink:#1f2328;--muted:#6a737d;--accent:#2f5d8a;--accent2:#b5523b;--green:#3c8a5a;--line:#e3e6ea;--bg:#fbfbf9;--W:1280px;--H:720px;
+  --ease:cubic-bezier(.22,.61,.36,1);--dur:.32s}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#2b2d31;overflow:hidden}
+body{font-family:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",Georgia,serif;color:var(--ink)}
+#deck{position:absolute;left:0;top:0;width:var(--W);height:var(--H);transform-origin:0 0}
+/* All slides stay laid out; the incoming slide fades in on top while the outgoing one stays opaque underneath. */
+.slide{position:absolute;inset:0;background:var(--bg);padding:56px 84px 54px;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.35);
+  opacity:0;visibility:hidden;z-index:0;transition:opacity 0s var(--dur),visibility 0s var(--dur)}
+.slide.active{opacity:1;visibility:visible;z-index:1;transition:opacity var(--dur) var(--ease)}
+.slide h2{font-family:"Source Han Sans SC","Noto Sans CJK SC","PingFang SC",sans-serif;font-weight:600;font-size:32px;letter-spacing:.5px;padding-bottom:12px;border-bottom:2px solid var(--line);margin-bottom:20px}
+.slide h2 .sec{color:var(--accent);font-weight:500;margin-right:14px;font-size:23px;vertical-align:3px}
+.body{flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:14px;font-size:24px;line-height:1.6;min-height:0}
+.body ul,.body ol{padding-left:1.2em}.body li{margin:5px 0}
+.eq{text-align:center;font-size:26px}
+.eq .katex-display{margin:.15em 0}
+.note{color:var(--muted);font-size:20px}
+/* Notation legend: static footnote pinned to the slide bottom, local symbols only (global ones live on the 记号 slide). */
+.defs{margin-top:10px;padding-top:7px;border-top:1px solid var(--line);font-size:15px;line-height:1.45;color:#5f6770;font-family:"Source Han Sans SC","Noto Sans CJK SC",sans-serif}
+.defs b{color:var(--accent);font-weight:600;margin-right:6px}
+.defs .katex{font-size:1.02em}
+/* Recurrence banner: the §5 v–q recurrence repeated on later pages; the boxed term is what the page works on. */
+.rec{display:flex;align-items:center;justify-content:center;gap:22px;margin:-8px 0 2px;padding:3px 16px;background:#f3f4f1;border:1px solid var(--line);border-radius:6px;font-size:20px}
+.rec .tag{font-family:"Source Han Sans SC","Noto Sans CJK SC",sans-serif;font-size:15px;color:var(--accent2);white-space:nowrap}
+.compact .body{gap:6px}
+.compact .derive{gap:2px}
+.compact .step .m{font-size:21px!important}
+.compact .step .m .katex-display{margin:0}
+.compact .step .why{font-size:16px;line-height:1.3}
+.key{border-left:4px solid var(--accent);background:#eef3f8;padding:12px 20px;border-radius:0 6px 6px 0}
+.warn{border-left:4px solid var(--accent2);background:#f8efec;padding:12px 20px;border-radius:0 6px 6px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.cols.l{grid-template-columns:1.15fr .85fr}.cols.r{grid-template-columns:.85fr 1.15fr}
+em.hl{font-style:normal;color:var(--accent);font-weight:600}
+em.rd{font-style:normal;color:var(--accent2);font-weight:600}
+table{border-collapse:collapse;margin:0 auto;font-size:22px}
+th,td{border-bottom:1px solid var(--line);padding:9px 20px;text-align:center}
+th{font-family:sans-serif;font-weight:600;color:var(--muted);font-size:18px}
+table.nt{font-size:19px;width:100%}
+table.nt td{text-align:left;padding:8px 10px}
+table.cmp{font-size:17px;width:100%}
+table.cmp td{padding:7px 12px;text-align:left;line-height:1.45}
+table.cmp td:first-child{white-space:nowrap}
+.cv{display:inline-block;font-family:sans-serif;font-size:13px;font-weight:600;padding:1px 7px;border-radius:4px;margin-right:8px;vertical-align:1px}
+.cv.y{background:#e3eef8;color:var(--accent)}.cv.p{background:#fbeee0;color:#a0622a}.cv.n{background:#eceef0;color:var(--muted)}
+table.cmp th{font-size:16px;text-align:left;padding:7px 12px}
+table.nt td:first-child{white-space:nowrap;width:40%}
+img.fig{max-width:100%;max-height:420px;display:block;margin:0 auto}
+figcaption{text-align:center;color:var(--muted);font-size:17px;margin-top:4px;font-family:sans-serif}
+/* step-by-step derivation */
+.derive{display:flex;flex-direction:column;gap:6px}
+.step{display:grid;grid-template-columns:1fr 300px;align-items:center;gap:18px}
+.step .m{font-size:25px;text-align:center}
+.step .m .katex-display{margin:.1em 0}
+.step .why{font-size:18px;color:var(--muted);border-left:2px solid var(--line);padding-left:12px;line-height:1.45;font-family:sans-serif;transition:color var(--dur),border-color var(--dur)}
+.derive .step.cur .why{color:var(--accent);border-left-color:var(--accent)}
+/* fragments: opacity-only fades (no translate, so text never snaps when a transition ends) */
+.f{opacity:0;transition:opacity var(--dur) var(--ease)}
+.f.on{opacity:1}
+.derive .f.on.past{opacity:.5}
+.noanim .f,.noanim .why{transition:none!important}
+/* takeaways */
+.tk{display:flex;flex-direction:column;gap:12px}
+.card{display:grid;grid-template-columns:34px 220px 1fr;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 22px;font-size:21px;line-height:1.5}
+.card .n{font-family:sans-serif;font-weight:700;color:var(--accent);font-size:26px}
+.card .katex{white-space:nowrap}
+.card b{font-family:"Source Han Sans SC","Noto Sans CJK SC",sans-serif;font-weight:600;font-size:22px}
+.footer{position:absolute;bottom:18px;left:84px;right:84px;display:flex;justify-content:space-between;font-size:14px;color:#a0a6ad;font-family:sans-serif}
+.title{justify-content:center;padding-left:120px}
+.title h1{font-family:"Source Han Sans SC","Noto Sans CJK SC",sans-serif;font-size:56px;font-weight:600;line-height:1.3}
+.title .sub{font-size:26px;color:var(--muted);margin-top:22px}
+.title .bar{width:90px;height:5px;background:var(--accent);margin:34px 0}
+.title .meta{font-size:22px}
+.section{justify-content:center;padding-left:120px}
+.section .num{font-family:sans-serif;font-size:22px;color:var(--accent);letter-spacing:3px}
+.section h1{font-family:"Source Han Sans SC","Noto Sans CJK SC",sans-serif;font-size:48px;font-weight:600;margin-top:14px}
+.section p{font-size:25px;color:var(--muted);margin-top:22px;max-width:900px;line-height:1.6}
+#progress{position:fixed;left:0;bottom:0;height:3px;width:100%;background:var(--accent);transform-origin:0 0;transition:transform .25s var(--ease)}
+#hint{position:fixed;right:14px;bottom:10px;color:#777;font:13px sans-serif}
+@media (prefers-reduced-motion:reduce){.slide,.slide.active,.f,.step .why{transition:none!important}}
+@media print{
+  html,body{background:#fff;overflow:visible;height:auto}
+  #deck{position:static;transform:none!important;width:auto;height:auto}
+  .slide{position:relative;width:var(--W);height:var(--H);box-shadow:none;page-break-after:always;opacity:1!important;visibility:visible!important;transition:none}
+  .f{opacity:1!important}.past{opacity:1!important}
+  #progress,#hint{display:none}
+  @page{size:1280px 720px;margin:0}
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ===================== OPENING ===================== -->
+<section class="slide title">
+  <h1>从二次型 Hessian<br>到 Functional Scaling Law</h1>
+  <div class="sub">从极小点处的泰勒展开出发，一步步推到 scaling law</div>
+  <div class="bar"></div>
+  <div class="meta">池裕涵 · Yuhan Chi</div>
+  <div class="note" style="margin-top:8px">基于 Li et al., <i>Functional Scaling Laws in Kernel Regression</i> (2025)</div>
+</section>
+
+<section class="slide">
+  <h2>经典 scaling law：各自拟合什么</h2>
+  <div class="body">
+    <table class="cmp" style="font-size:19px">
+      <tr><th>工作</th><th>拟合对象</th><th>经验形式</th></tr>
+      <tr class="f" data-reveal="final"><td>Hestness et al. (2017)</td><td>翻译、语言、图像、语音：误差 vs 数据量</td><td>$\varepsilon(D)\propto D^{-\alpha}$，$\alpha$ 随任务而变</td></tr>
+      <tr class="f" data-reveal="final"><td>Kaplan et al. (2020)</td><td>语言模型：损失 vs 参数量、数据量、训练步数</td><td>$L(N,S)=(N_c/N)^{\alpha_N}+(S_c/S)^{\alpha_S}$</td></tr>
+      <tr class="f" data-reveal="final"><td>Hoffmann et al. (2022)</td><td>固定计算量下，参数与数据的最优配比</td><td>$L(N,D)=E+A\,N^{-a}+B\,D^{-b}\Rightarrow N_{\rm opt}\propto C^{0.5}$</td></tr>
+      <tr class="f" data-reveal="curve"><td>Tissue et al. (2024)</td><td>整条损失曲线 vs 学习率调度</td><td>$L=L_0+A\,S_1^{-\alpha}-B\,S_2,\ \ S_1=\sum_j\eta_j$</td></tr>
+      <tr class="f" data-reveal="curve"><td>Luo et al. (2025)</td><td>跨调度预测损失曲线（multi-power law）</td><td>幂律主项 − 退火带来的额外下降</td></tr>
+    </table>
+    <div class="key f">拟合的对象各不相同：最终损失、计算配比、整条训练曲线。<br>共同点：函数形式是猜的，指数是拟合出来的。</div>
+  </div>
+  <div class="defs"><b>记号</b>$N$：参数量；$D$：数据量；$S$：训练步数；$C$：计算量；$\eta_j$：第 $j$ 步学习率；$S_2$：退火面积（学习率降幅的累计）；其余字母均为拟合常数。</div>
+</section>
+
+<section class="slide">
+  <h2>从拟合到推导</h2>
+  <div class="body">
+    <p>这些经验规律，在一个可解模型里都能找到来源：</p>
+    <table class="cmp" style="font-size:19px">
+      <tr><th>经验规律</th><th>本讲中的来源</th></tr>
+      <tr class="f"><td>模型项与数据项<b>相加</b>：$A\,N^{-a}+B\,D^{-b}$</td><td>§3–4：$E_M\asymp M^{-s\beta}+(1+t)^{-s}$，单遍 SGD 中 $t=\gamma D$</td></tr>
+      <tr class="f"><td>指数随任务而变</td><td>§4：指数由谱衰减 $\beta$ 与任务难度 $s$ 共同决定</td></tr>
+      <tr class="f"><td>累计学习率 $S_1=\sum_j\eta_j$ 是训练进度的好度量</td><td>§2：内禀时间 $t=\sum_k\eta_k$</td></tr>
+      <tr class="f"><td>学习率退火带来额外下降</td><td>§5–10：SGD 噪声经遗忘核消退；降学习率 ⇒ 少注入噪声</td></tr>
+    </table>
+    <div class="key f">Li et al. (2025) 在核回归中把这些推了出来，得到 <b>Functional Scaling Law</b>。<br>本讲沿着这条路，从极小点的 Hessian 出发，一步步走一遍。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>问题</h2>
+  <div class="body" style="font-size:27px">
+    <p>从最朴素的损失分析出发，一步步往下推，关心三件事：</p>
+    <ul>
+      <li class="f">能推到 scaling law 的<em class="hl">哪一步</em>？</li>
+      <li class="f">每一步需要什么<em class="hl">假设</em>？</li>
+      <li class="f">在<em class="rd">哪里卡住</em>？卡住又说明了什么？</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>路线图</h2>
+  <div class="body">
+    <img class="fig" src="assets/functional-scaling-overview.png" alt="overview">
+    <p class="note" style="text-align:center">(1) 只学前 $M$ 个方向 → 容量下限 &nbsp;·&nbsp; (2) 指数衰减叠加成幂律 &nbsp;·&nbsp; (3) SGD 噪声经遗忘核消退</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>路线图（文字版）</h2>
+  <div class="body">
+    <table>
+      <tr><th>步骤</th><th>假设 / 工具</th><th>得到</th></tr>
+      <tr class="f"><td>二次型差距</td><td>差距 = 极小点 Hessian 的二次型</td><td>二次型损失</td></tr>
+      <tr class="f"><td>特征分解</td><td>梯度流</td><td>各方向指数衰减</td></tr>
+      <tr class="f"><td>有限容量</td><td>只学前 $M$ 个方向</td><td>截断损失 $\delta_M$</td></tr>
+      <tr class="f"><td>幂律谱</td><td>$\lambda_i\asymp i^{-\beta}$</td><td>$M^{-s\beta}+(1+t)^{-s}$</td></tr>
+      <tr class="f"><td>SGD</td><td>高斯线性回归</td><td>噪声方差闭合 → 线性 ODE</td></tr>
+      <tr class="f"><td>积分方程</td><td>遗忘核</td><td>Functional Scaling Law</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>记号</h2>
+  <div class="body">
+    <div class="cols" style="align-items:start;gap:40px">
+      <table class="nt">
+        <tr><td>$\theta,\ \theta^\star$</td><td>参数；极小点</td></tr>
+        <tr><td>$x=\theta-\theta^\star$</td><td>相对极小点的位移</td></tr>
+        <tr><td>$H=\nabla^2L(\theta^\star)$</td><td>极小点处的 Hessian</td></tr>
+        <tr><td>$\lambda_i,\ u_i$</td><td>第 $i$ 个特征值（降序）与特征方向</td></tr>
+        <tr><td>$z_i=u_i^\top x$</td><td>特征坐标</td></tr>
+        <tr><td>$a_i=\tfrac12\lambda_iz_i(0)^2$</td><td>方向 $i$ 的初始损失</td></tr>
+        <tr><td>$\eta_k,\ t=\sum_{j\lt k}\eta_j$</td><td>第 $k$ 步学习率；内禀时间</td></tr>
+      </table>
+      <table class="nt">
+        <tr><td>$M$</td><td>模型保留的方向数</td></tr>
+        <tr><td>$\delta_M,\ E_M(t)$</td><td>截断损失；GD 的总超额损失</td></tr>
+        <tr><td>$\beta,\ s$</td><td>谱衰减指数；任务难度指数</td></tr>
+        <tr><td>$\mathcal B_k,\ B,\ \gamma=\eta/B$</td><td>第 $k$ 步的批；批量；有效学习率</td></tr>
+        <tr><td>$v_{i,k}=\mathbb E_{\mathcal B_{\lt k}}[z_{i,k}^2]$</td><td>方向 $i$ 的二阶矩（对此前的批平均）</td></tr>
+        <tr><td>$\bar E(t),\ \sigma^2$</td><td>SGD 平均超额损失；标签噪声</td></tr>
+        <tr><td>$f\asymp g$</td><td>两边只差与 $t,M$ 无关的正常数倍</td></tr>
+      </table>
+    </div>
+    <p class="note" style="text-align:center">各页底部的“记号”只补充该页新出现的符号。</p>
+  </div>
+</section>
+
+<!-- ===================== PART I ===================== -->
+<section class="slide section">
+  <div class="num">PART I</div>
+  <h1>确定性 GD：二次型与幂律</h1>
+  <p>泰勒展开 → 特征方向解耦 → 有限容量 → 幂律谱</p>
+</section>
+
+<!-- §1 -->
+<section class="slide">
+  <h2><span class="sec">§1</span>出发点：用极小点的 Hessian 表示差距</h2>
+  <div class="body">
+    <div class="cols l">
+      <div class="derive">
+        <div class="step f" style="grid-template-columns:1fr"><div class="m">$$L(\theta^\star+x)=L(\theta^\star)+\nabla L^\top x+\tfrac12x^\top Hx+\cdots$$</div></div>
+        <div class="step f" style="grid-template-columns:1fr"><div class="m">$$\nabla L(\theta^\star)=0\quad(\text{极小点})$$</div></div>
+        <div class="step f" style="grid-template-columns:1fr"><div class="m">$$L(\theta^\star+x)-L(\theta^\star)=\tfrac12\,x^\top Hx+o(\lVert x\rVert^2)$$</div></div>
+      </div>
+      <figure class="f"><img class="fig" src="assets/fig_taylor.svg" style="max-height:300px"><figcaption>极小点附近，损失 ≈ 二次型</figcaption></figure>
+    </div>
+    <div class="warn f"><b>核心假设</b>：训练全程，差距 $L(\theta)-L(\theta^\star)$ 恰好等于 $\tfrac12x^\top Hx$，其中 $H=\nabla^2L(\theta^\star)$。</div>
+    <p class="note f">泰勒展开只保证它在 $\theta^\star$ 附近成立，覆盖不了从初始化出发的整条轨迹；“Hessian 不变”是这条假设的推论，而非另一条假设。<br>论文直接取对参数线性的模型（核回归），差距处处精确为二次型（见 §6）。</p>
+  </div>
+  <div class="defs"><b>记号</b>$o(\lVert x\rVert^2)$：比 $\lVert x\rVert^2$ 高阶的余项；极小点处 $H\succeq0$，$\lambda_i=0$ 的平坦方向不改变差距，略去。</div>
+</section>
+
+<!-- §2 decouple -->
+<section class="slide">
+  <h2><span class="sec">§2</span>换到特征坐标：方向彼此解耦</h2>
+  <div class="rec">$L(\theta)-L(\theta^\star)=\textcolor{#b5523b}{\boxed{\textstyle \tfrac12x^\top Hx}}$<span class="tag">▲ 本页：$x$ 沿梯度流如何演化</span></div>
+  <div class="body">
+    <div class="cols l">
+      <div class="derive">
+        <div class="step f"><div class="m">$$\dot x=-\nabla\bigl(\tfrac12x^\top Hx\bigr)=-Hx$$</div><div class="why">梯度流（连续时间的 GD）</div></div>
+        <div class="step f"><div class="m">$$H=Q\Lambda Q^\top,\ \ Q^\top Q=I$$</div><div class="why">对称矩阵可正交对角化</div></div>
+        <div class="step f"><div class="m">$$z=Q^\top x$$</div><div class="why">$x$ 在各特征方向 $u_i$ 上的坐标</div></div>
+        <div class="step f"><div class="m">$$\dot z=-Q^\top Q\Lambda Q^\top x=-\Lambda z$$</div><div class="why">左乘 $Q^\top$；$\Lambda$ 对角 ⇒ 各方向互不耦合</div></div>
+      </div>
+      <figure class="f"><img class="fig" src="assets/fig_contour.svg" style="max-height:360px"><figcaption>等高线为椭圆：陡方向收敛快，平坦方向慢</figcaption></figure>
+    </div>
+  </div>
+  <div class="defs"><b>记号</b>$Q$：以 $u_i$ 为列的正交矩阵；$\Lambda=\operatorname{diag}(\lambda_i)$；$\dot x=dx/dt$。</div>
+</section>
+
+<!-- §2 solve -->
+<section class="slide">
+  <h2><span class="sec">§2</span>每个方向：一维线性 ODE</h2>
+  <div class="rec">$\dot z=-\Lambda z\ \Rightarrow\ \textcolor{#b5523b}{\boxed{\textstyle \dot z_i=-\lambda_iz_i}}$<span class="tag">▲ 本页：逐个方向求解</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f"><div class="m">$$\frac{dz_i}{dt}=-\lambda_i z_i$$</div><div class="why">第 $i$ 个方向，曲率 $\lambda_i$</div></div>
+      <div class="step f"><div class="m">$$z_i(t)=z_i(0)\,e^{-\lambda_i t}$$</div><div class="why">分离变量求解</div></div>
+      <div class="step f"><div class="m">$$\tfrac12x^\top Hx=\tfrac12 z^\top\Lambda z=\sum_i\tfrac12\lambda_i z_i^2$$</div><div class="why">损失也拆成各方向之和</div></div>
+      <div class="step f"><div class="m">$$\tfrac12\lambda_i z_i(t)^2=a_i\,e^{-2\lambda_i t},\qquad a_i:=\tfrac12\lambda_i z_i(0)^2$$</div><div class="why">$a_i$：方向 $i$ 的初始损失</div></div>
+    </div>
+    <div class="key f">曲率越大学得越快：方向 $i$ 大约在 $t\sim1/\lambda_i$ 时被学会。</div>
+  </div>
+</section>
+
+<!-- §2 time -->
+<section class="slide">
+  <h2><span class="sec">§2</span>连续时间 $t$ 是什么？</h2>
+  <div class="rec">$\tfrac12\lambda_iz_i(t)^2=a_i\,e^{-2\lambda_i\textcolor{#b5523b}{\boxed{\textstyle t}}}$<span class="tag">▲ 本页：这个 $t$ 对应离散 GD 的什么？</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f"><div class="m">$$z_{i,k+1}=(1-\eta_k\lambda_i)\,z_{i,k}$$</div><div class="why">离散 GD 投影到 $u_i$</div></div>
+      <div class="step f"><div class="m">$$z_{i,k}=z_{i,0}\prod_{j\lt k}(1-\eta_j\lambda_i)=z_{i,0}\exp\Bigl(\sum_{j\lt k}\log(1-\eta_j\lambda_i)\Bigr)$$</div><div class="why">乘积写成对数和的指数</div></div>
+      <div class="step f"><div class="m">$$\log(1-y)=-y-\tfrac{y^2}{2}-\tfrac{y^3}{3}-\cdots$$</div><div class="why">逐项展开，需 $\eta_{\max}\lambda_1\lt 1$</div></div>
+      <div class="step f"><div class="m">$$z_{i,k}=z_{i,0}\exp\Bigl(-\lambda_i{\color{#2f5d8a}T_1}-\tfrac{\lambda_i^2}{2}T_2-\tfrac{\lambda_i^3}{3}T_3-\cdots\Bigr),\ \ T_m=\sum_{j\lt k}\eta_j^m$$</div><div class="why">按 $\lambda_i$ 的幂次整理</div></div>
+    </div>
+    <div class="key f">梯度流只保留首项：$t=T_1=\sum_j\eta_j$，即<b>内禀时间</b>（累计步长）。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§2</span>为什么只保留 $T_1$（一）：修正项有多大</h2>
+  <div class="rec">$z_{i,k}=z_{i,0}\exp\Bigl(-\lambda_iT_1\textcolor{#b5523b}{\boxed{\textstyle -\tfrac{\lambda_i^2}{2}T_2-\tfrac{\lambda_i^3}{3}T_3-\cdots}}\Bigr)$<span class="tag">▲ 本页：高阶项能否忽略？</span></div>
+  <div class="body">
+    <p class="f" data-reveal="start">$T_1$ 并不能完全决定结果。取 $\lambda=1$，两组步长的 $T_1$ 都是 $0.4$：</p>
+    <div class="eq f" data-reveal="start" style="font-size:23px">$$\underbrace{0.9^4}_{\eta=(0.1,0.1,0.1,0.1)}=0.656\qquad\underbrace{0.99^2\times0.81^2}_{\eta=(0.01,0.01,0.19,0.19)}=0.643\qquad\underbrace{e^{-0.4}}_{\text{只看 }T_1}=0.670$$</div>
+    <div class="derive">
+      <div class="step f" data-reveal="bound"><div class="m">$$\text{指数}=-\lambda_iT_1\Bigl(1+\underbrace{\tfrac{\lambda_iT_2}{2T_1}+\tfrac{\lambda_i^2T_3}{3T_1}+\cdots}_{\text{修正项}}\Bigr)$$</div><div class="why">横幅中的指数，提出首项 $-\lambda_iT_1$</div></div>
+      <div class="step f" data-reveal="bound"><div class="m">$$\frac{\lambda_i^{m-1}T_m}{m\,T_1}\le\frac{(\lambda_i\eta_{\max})^{m-1}}{m}$$</div><div class="why">$T_m\le\eta_{\max}^{m-1}T_1$：修正项大小只看 $\lambda_i\eta_{\max}$</div></div>
+    </div>
+    <div class="key f" data-reveal="result">修正项的大小只取决于 $\lambda_i\eta_{\max}$：方向的曲率 × 单步最大步长。</div>
+  </div>
+  <div class="defs"><b>记号</b>$\eta_{\max}=\max_j\eta_j$：最大步长；$\eta_{\max}\lambda_1\lt1$ 保证每个因子 $1-\eta_j\lambda_i\in(0,1)$，且 $\log(1-y)\le-y$。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§2</span>为什么只保留 $T_1$（二）：分情况</h2>
+  <div class="rec">$z_{i,k}=z_{i,0}\exp\Bigl(-\lambda_iT_1\textcolor{#b5523b}{\boxed{\textstyle -\tfrac{\lambda_i^2}{2}T_2-\tfrac{\lambda_i^3}{3}T_3-\cdots}}\Bigr)$<span class="tag">▲ 本页：按方向分情况，修正项何时可忽略？</span></div>
+  <div class="body">
+    <p>上一页：修正项 / 首项 $\le(\lambda_i\eta_{\max})^{m-1}/m$。按方向是否学完分两类：</p>
+    <table class="cmp" style="font-size:20px">
+      <tr><th>方向</th><th>修正项</th><th>对损失的影响</th></tr>
+      <tr class="f"><td>未学完：$\lambda_iT_1\lesssim1$</td><td>$\lambda_i\eta_{\max}\lesssim\eta_{\max}/T_1\to0$，可忽略</td><td>$e^{-\lambda_iT_1}$ 准确</td></tr>
+      <tr class="f"><td>已学完：$\lambda_iT_1\gg1$</td><td>不可忽略，但每一项都是负的</td><td>真值 $\le e^{-\lambda_iT_1}\approx0$，同样可忽略</td></tr>
+    </table>
+    <div class="key f">偏差只出现在已学完、残余接近 0 的方向；剩余损失由未学完的方向决定，对它们只看 $T_1$ 就够了。</div>
+    <p class="note f">上一页的反例只有 4 步（$T_1/\eta_{\max}\le4$），还没进入 $T_1\gg\eta_{\max}$ 的范围，所以偏差明显。</p>
+  </div>
+  <div class="defs"><b>记号</b>$\eta_{\max}=\max_j\eta_j$：最大步长；$\eta_{\max}\lambda_1\lt1$ 保证每个因子 $1-\eta_j\lambda_i\in(0,1)$，且 $\log(1-y)\le-y$。</div>
+</section>
+
+<!-- §3 -->
+<section class="slide">
+  <h2><span class="sec">§3</span>用有限个方向刻画模型容量</h2>
+  <div class="rec">$\tfrac12x(t)^\top Hx(t)=\textcolor{#b5523b}{\boxed{\textstyle \sum_{i}}}a_ie^{-2\lambda_it}$<span class="tag">▲ 本页：模型只能学有限个方向</span></div>
+  <div class="body">
+    <div class="cols r">
+      <figure><img class="fig" src="assets/fig_trunc.svg" style="max-height:265px"><figcaption>大小为 $M$ 的模型只训练前 $M$ 个方向</figcaption></figure>
+      <div>
+        <p class="f">容量有限 ⇒ 只能学有限个方向。<br>最简单的选择：<em class="hl">前 $M$ 个</em>——曲率最大、最容易学。</p>
+        <p class="f note" style="margin-top:12px">“嵌套截断”是一个<b>假设</b>，并非由参数量推出。</p>
+      </div>
+    </div>
+    <div class="eq f">$$E_M(t)=\underbrace{\sum_{i\le M}a_i e^{-2\lambda_i t}}_{e_M(t)\text{：尚未学会}}
+      +\underbrace{\sum_{i\gt M}a_i}_{\delta_M\text{：容量截断}}$$</div>
+  </div>
+  <div class="defs"><b>记号</b>$E_M(t)$：大小为 $M$ 的模型在时刻 $t$ 的超额损失。</div>
+</section>
+
+<!-- §4 -->
+<section class="slide">
+  <h2><span class="sec">§4</span>幂律假设</h2>
+  <div class="rec">$E_M(t)=\sum_{i\le M}\textcolor{#b5523b}{\boxed{\textstyle a_i}}e^{-2\textcolor{#b5523b}{\boxed{\textstyle \lambda_i}}t}+\sum_{i\gt M}a_i$<span class="tag">▲ 本页：给 $\lambda_i$、$a_i$ 指定幂律</span></div>
+  <div class="body">
+    <div class="eq">$$\lambda_i\asymp i^{-\beta},\qquad a_i\asymp i^{-1-s\beta},\qquad \beta\gt 1,\ s\gt 0$$</div>
+    <ul>
+      <li class="f">$\beta$：谱衰减指数（model-capacity index），决定各方向学得多快</li>
+      <li class="f">$s$：任务难度指数（task-difficulty index），决定初始误差落在哪些方向</li>
+    </ul>
+    <div class="derive">
+      <div class="step f"><div class="m">$$\textstyle\sum_i a_i\lt \infty\iff\text{指数}\lt -1$$</div><div class="why">总初始损失必须有限</div></div>
+      <div class="step f"><div class="m">$$\text{指数}=-1-(\text{某正数})=:-1-s\beta$$</div><div class="why">记作 $s\beta$，使时间指数恰为 $-s$</div></div>
+    </div>
+    <div class="warn f">两条幂律都是<b>额外假设</b>，泰勒展开给不出它们。</div>
+  </div>
+  <div class="defs"><b>记号</b>$\beta\gt1$ 保证 Hessian 的迹 $\sum_i\lambda_i$ 有限。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§4</span>指数衰减如何叠加成幂律</h2>
+  <div class="rec">$E_M(t)=\textcolor{#b5523b}{\boxed{\textstyle \sum_{i\le M}a_ie^{-2\lambda_it}}}+\sum_{i\gt M}a_i$<span class="tag">▲ 本页：第一项为什么是幂律（直观）</span></div>
+  <div class="body">
+    <div class="cols">
+      <figure><img class="fig" src="assets/fig_decay.svg" style="max-height:360px"><figcaption>$\beta=2,\ s=\tfrac12$：每条灰线是一个方向</figcaption></figure>
+      <div>
+        <p class="f">每个方向都按<b>指数</b>衰减，在 $t\sim1/\lambda_i$ 附近“掉下去”。</p>
+        <p class="f" style="margin-top:14px">越靠后的方向掉得越晚，高度也越低。</p>
+        <p class="f" style="margin-top:14px">叠加起来，总和的包络是一条<em class="hl">幂律</em> $t^{-s}$。</p>
+        <p class="f note" style="margin-top:14px">接下来把它严格算出来。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§4</span>训练时间：开关直觉</h2>
+  <div class="rec">$E_M(t)=\textcolor{#b5523b}{\boxed{\textstyle \sum_{i\le M}a_ie^{-2\lambda_it}}}+\sum_{i\gt M}a_i$<span class="tag">▲ 本页：第一项：求和换成积分</span></div>
+  <div class="body">
+    <p class="f" data-reveal="integral">令 $\lambda_i=c\,i^{-\beta}$，用连续变量 $w$ 代替下标 $i$，把求和换成积分：</p>
+    <div class="eq f" data-reveal="integral">$$e_\infty(t)=\sum_i a_ie^{-2\lambda_it}\asymp\int_1^\infty w^{-1-s\beta}\,{\color{#2f5d8a}e^{-2ct\,w^{-\beta}}}\,dw$$</div>
+    <div class="cols">
+      <figure class="f"><img class="fig" src="assets/fig_switch.svg" style="max-height:260px"><figcaption>开关位置 $w\asymp t^{1/\beta}$ 随 $t$ 右移</figcaption></figure>
+      <div class="derive">
+        <div class="step f" style="grid-template-columns:1fr"><div class="m" style="text-align:left;font-size:21px">$w\ll t^{1/\beta}$：开关 $\approx0$，已学完<br>$w\gg t^{1/\beta}$：开关 $\approx1$，还没动</div></div>
+        <div class="step f" style="grid-template-columns:1fr"><div class="m">$$\int_{t^{1/\beta}}^\infty w^{-1-s\beta}dw=\frac{t^{-s}}{s\beta}$$</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="defs"><b>记号</b>$e_\infty(t)$：保留全部方向时尚未学会的损失；$c$：谱系数；$w$：连续化的方向编号。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§4</span>严格换元（一）：把 $t$ 提出来</h2>
+  <div class="rec">$E_M(t)=\textcolor{#b5523b}{\boxed{\textstyle \sum_{i\le M}a_ie^{-2\lambda_it}}}+\sum_{i\gt M}a_i$<span class="tag">▲ 本页：第一项：严格算出 $e_\infty(t)$</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f" data-reveal="substitute"><div class="m">$$e_\infty(t)=\sum_i a_ie^{-2\lambda_it}\asymp\int_1^\infty w^{-1-s\beta}e^{-2ctw^{-\beta}}\,dw$$</div><div class="why">上一页的积分</div></div>
+      <div class="step f" data-reveal="substitute"><div class="m">$$w=t^{1/\beta}p$$</div><div class="why">目标：消掉指数里的 $t$</div></div>
+      <div class="step f" data-reveal="algebra"><div class="m">$$dw=t^{1/\beta}dp,\qquad w^{-1-s\beta}=t^{-1/\beta-s}\,p^{-1-s\beta}$$</div><div class="why">微分与幂函数项</div></div>
+      <div class="step f" data-reveal="algebra"><div class="m">$$t\,w^{-\beta}=t\cdot t^{-1}p^{-\beta}=p^{-\beta}$$</div><div class="why">指数里的 $t$ 消失</div></div>
+      <div class="step f" data-reveal="result"><div class="m">$$t^{-1/\beta-s}\cdot t^{1/\beta}=t^{-s}$$</div><div class="why">合并 $t$ 的幂次</div></div>
+      <div class="step f" data-reveal="result"><div class="m">$$e_\infty(t)\asymp {\color{#2f5d8a}t^{-s}}\int_{t^{-1/\beta}}^\infty p^{-1-s\beta}e^{-2cp^{-\beta}}\,dp$$</div><div class="why">$t$ 全部移到积分号外</div></div>
+    </div>
+  </div>
+  <div class="defs"><b>记号</b>$p$：换元变量；新下限 $t^{-1/\beta}$ 对应原下限 $w=1$。</div>
+</section>
+
+<section class="slide compact">
+  <h2><span class="sec">§4</span>严格换元（二）：积分是有限常数</h2>
+  <div class="rec">$E_M(t)=\textcolor{#b5523b}{\boxed{\textstyle \sum_{i\le M}a_ie^{-2\lambda_it}}}+\sum_{i\gt M}a_i$<span class="tag">▲ 本页：第一项：严格算出 $e_\infty(t)$</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f" data-reveal="start"><div class="m">$$I(t):=\int_{t^{-1/\beta}}^\infty p^{-1-s\beta}e^{-2cp^{-\beta}}\,dp$$</div><div class="why">上一页换元后的积分</div></div>
+      <div class="step f" data-reveal="start"><div class="m" style="font-size:21px">$$q=p^{-\beta},\quad p=q^{-1/\beta},\quad dp=-\tfrac1\beta q^{-1/\beta-1}dq$$</div><div class="why">$p:t^{-1/\beta}\to\infty$ 对应 $q:t\to0$</div></div>
+      <div class="step f" data-reveal="start"><div class="m" style="font-size:22px">$$I(t)=\frac1\beta\int_0^tq^{s-1}e^{-2cq}\,dq$$</div><div class="why">幂次 $(-1-s\beta)(-\tfrac1\beta)-\tfrac1\beta-1=s-1$；负号与交换上下限抵消</div></div>
+      <div class="step f" data-reveal="limit"><div class="m">$$t\to\infty:\quad I(t)\longrightarrow\frac1\beta\int_0^\infty q^{s-1}e^{-2cq}dq$$</div><div class="why">$s\gt0$ 保证两端都可积</div></div>
+      <div class="step f" data-reveal="limit"><div class="m" style="font-size:22px">$$\rho=2cq\ \Longrightarrow\ dq=\frac{d\rho}{2c},\quad q^{s-1}=\left(\frac\rho{2c}\right)^{s-1}$$
+      $$\frac1\beta\int_0^\infty q^{s-1}e^{-2cq}dq=\frac1\beta(2c)^{-s}\underbrace{\int_0^\infty\rho^{s-1}e^{-\rho}d\rho}_{\Gamma(s)}=\frac{\Gamma(s)}{\beta(2c)^s}$$</div><div class="why">凑出 Gamma 函数</div></div>
+      <div class="step f" data-reveal="result" style="grid-template-columns:1fr"><div class="m" style="font-size:25px">$$\boxed{e_\infty(t)\asymp\underbrace{t^{-s}}_{\text{时间幂律}}\times\underbrace{\frac{\Gamma(s)}{\beta(2c)^s}}_{\text{与 }t\text{ 无关的常数}}}\qquad(t\to\infty)$$</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§4</span>加上模型大小：两项相加</h2>
+  <div class="rec">$E_M(t)=\sum_{i\le M}a_ie^{-2\lambda_it}+\textcolor{#b5523b}{\boxed{\textstyle \sum_{i\gt M}a_i}}$<span class="tag">▲ 本页：第二项 $\delta_M$，再与第一项合并</span></div>
+  <div class="body" style="gap:8px">
+    <div class="derive">
+      <div class="step f" data-reveal="split"><div class="m">$$\delta_M=\sum_{i\gt M}a_i\asymp\int_M^\infty w^{-1-s\beta}dw=\frac{M^{-s\beta}}{s\beta}$$</div><div class="why">截断尾和</div></div>
+      <div class="step f" data-reveal="split"><div class="m">$$e_M(t)\le e_\infty(t)$$</div><div class="why">有限模型少计了非负项</div></div>
+      <div class="step f" data-reveal="bound"><div class="m">$$e_\infty=\sum_{i\le M}a_ie^{-2\lambda_it}+\underbrace{\sum_{i\gt M}a_ie^{-2\lambda_it}}_{\le\,\delta_M}\le E_M$$</div><div class="why">$e^{-2\lambda_it}\le1$</div></div>
+      <div class="step f" data-reveal="bound"><div class="m">$$\max(\delta_M,e_\infty)\le E_M\le\delta_M+e_\infty$$</div><div class="why">夹逼；max 与和至多差 2 倍</div></div>
+    </div>
+    <div class="eq f" data-reveal="result">$$\boxed{E_M(t)\asymp\underbrace{M^{-s\beta}}_{\text{容量截断}}+\underbrace{(1+t)^{-s}}_{\text{训练时间}}}$$</div>
+    <p class="note f" data-reveal="result" style="text-align:center">前者来自模型没包含的方向，后者来自尚未学完的方向；<br>两者在 $t\asymp M^\beta$ 时相当——正是学会最后一个保留方向所需的时间。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§4</span>计算最优 scaling law</h2>
+  <div class="rec">$E_M(t)\asymp\textcolor{#b5523b}{\boxed{\textstyle M^{-s\beta}+(1+t)^{-s}}}$<span class="tag">▲ 本页：固定计算量，平衡两项</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f"><div class="m">$$C\asymp M\,t\quad\Rightarrow\quad t\asymp C/M$$</div><div class="why">总计算量 $C$；每步成本 $\propto M$</div></div>
+      <div class="step f"><div class="m">$$M^{-s\beta}\asymp\Bigl(\frac CM\Bigr)^{-s}$$</div><div class="why">给定 $C$，平衡两项</div></div>
+      <div class="step f"><div class="m">$$M^{-s\beta}\asymp C^{-s}M^{s}\ \Rightarrow\ M^{1+\beta}\asymp C$$</div><div class="why">两边取 $-1/s$ 次方</div></div>
+      <div class="step f"><div class="m">$$M\asymp C^{\frac1{1+\beta}},\quad t\asymp C^{\frac{\beta}{1+\beta}},\quad E\asymp C^{-\frac{s\beta}{1+\beta}}$$</div><div class="why">回代</div></div>
+    </div>
+    <div class="key f">这就是无噪声模型中的计算最优 scaling law：指数 $s\beta/(1+\beta)$ 由谱和任务共同决定。</div>
+  </div>
+</section>
+
+<!-- ===================== PART II ===================== -->
+<section class="slide section">
+  <div class="num">PART II</div>
+  <h1>SGD：噪声如何注入，又如何遗忘</h1>
+  <p>缺失的方差 → 高斯线性回归 → 线性 ODE → 带遗忘核的积分</p>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§5</span>从 GD 到 SGD：二阶矩递推</h2>
+  <div class="body">
+    <div class="derive">
+      <div class="step f"><div class="m">$$\bar g_k=Hx_k+\xi_k,\qquad\mathbb E_{\mathcal B_k}[\xi_k\mid\theta_k]=0$$</div><div class="why">批梯度 = 总体梯度 + 波动</div></div>
+      <div class="step f"><div class="m">$$z_{i,k+1}=(1-\eta_k\lambda_i)z_{i,k}-\eta_k\xi_{i,k}$$</div><div class="why">投影到 $u_i$：比 GD 多一项噪声</div></div>
+      <div class="step f"><div class="m">$$z_{i,k+1}^2=(1-\eta_k\lambda_i)^2z_{i,k}^2-2\eta_k(1-\eta_k\lambda_i)z_{i,k}\xi_{i,k}+\eta_k^2\xi_{i,k}^2$$</div><div class="why">取平方（损失看的是 $z^2$）</div></div>
+      <div class="step f"><div class="m">$$\mathbb E_{\mathcal B_{\le k}}[z_{i,k}\xi_{i,k}]=\mathbb E_{\mathcal B_{\lt k}}\bigl[z_{i,k}\,\mathbb E_{\mathcal B_k}[\xi_{i,k}\mid\theta_k]\bigr]=0$$</div><div class="why">$z_{i,k}$ 只依赖过去的批；条件无偏 ⇒ 交叉项消失</div></div>
+      <div class="step f"><div class="m">$$v_{i,k+1}=\underbrace{(1-\eta_k\lambda_i)^2v_{i,k}}_{\text{GD 衰减}}+\underbrace{\eta_k^2q_{i,k}}_{\text{噪声注入}}$$</div><div class="why">两边取 $\mathbb E_{\mathcal B_{\le k}}$</div></div>
+    </div>
+  </div>
+  <div class="defs"><b>记号</b>$\mathcal B_k$：第 $k$ 步的批，$B_k$ 个样本独立同分布 $\sim\mathcal D$；$\mathcal B_{\lt k}=(\mathcal B_0,\dots,\mathcal B_{k-1})$ 决定 $\theta_k$；$\bar g_k$：批平均梯度；$\xi_k$：零均值梯度噪声；$v_{i,k}=\mathbb E_{\mathcal B_{\lt k}}[z_{i,k}^2]$；$q_{i,k}=\mathbb E_{\mathcal B_{\le k}}[\xi_{i,k}^2]$：噪声方差。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§5</span>卡住了：Hessian 决定不了噪声方差</h2>
+  <div class="rec">$v_{i,k+1}=(1-\eta_k\lambda_i)^2v_{i,k}+\eta_k^2\,\textcolor{#b5523b}{\boxed{\textstyle q_{i,k}}}$<span class="tag">▲ 本页：$q_{i,k}$ 由什么决定？</span></div>
+  <div class="body">
+    <p>一维、无标签噪声的例子：单样本 $y=\phi\theta^\star$，梯度 $g=\phi^2x$，$\phi$ 是随机特征：</p>
+    <table>
+      <tr><th>$\phi$ 的分布</th><th>$\mathbb E_\phi[\phi^2]$（Hessian）</th><th>平均梯度</th><th>$\mathbb E_\phi[\phi^4]$</th><th>$\mathrm{Var}_\phi(g)$</th></tr>
+      <tr class="f" data-reveal="evidence"><td>等概率 $\pm1$</td><td>$1$</td><td>$x$</td><td>$1$</td><td>$0$</td></tr>
+      <tr class="f" data-reveal="evidence"><td>标准正态</td><td>$1$</td><td>$x$</td><td>$3$</td><td>$2x^2$</td></tr>
+    </table>
+    <div class="warn f" data-reveal="evidence">Hessian 相同，方差却不同：方差牵涉<b>四阶矩</b>，Hessian 只含二阶矩。</div>
+    <p class="f" data-reveal="need">需要额外结构，把噪声方差写成二阶矩的函数，递推才能闭合：</p>
+    <div class="eq f" data-reveal="need">$$q_{i,k}=f_i(v_{1,k},\dots,v_{M,k})$$</div>
+  </div>
+  <div class="defs"><b>记号</b>$\phi$：随机特征；$f_i$：待确定的函数。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§6</span>高斯线性回归（一）：模型与残差</h2>
+  <div class="rec">$v_{i,k+1}=(1-\eta_k\lambda_i)^2v_{i,k}+\eta_k^2\,\textcolor{#b5523b}{\boxed{\textstyle q_{i,k}}}$<span class="tag">▲ 本页：选定样本分布 $\mathcal D$，让 $q_{i,k}$ 可算</span></div>
+  <div class="body">
+    <ul style="font-size:23px">
+      <li class="f">样本 $(\phi,\epsilon)\sim\mathcal D$：特征独立 $\phi_i\sim\mathcal N(0,\lambda_i)$，故 $\mathbb E_\phi[\phi\phi^\top]=\mathrm{diag}(\lambda_i)$ <b>恰是 Hessian</b></li>
+      <li class="f">标签 $y=\phi^\top\theta^\star+\epsilon$，$\epsilon$ 与 $\phi$ 独立，$\mathbb E_\epsilon[\epsilon]=0,\ \mathbb E_\epsilon[\epsilon^2]=\sigma^2$；零初始化，只训练前 $M$ 个系数</li>
+    </ul>
+    <div class="derive">
+      <div class="step f" data-reveal="resid"><div class="m">$$\hat y-y=\phi^\top(\theta-\theta^\star)-\epsilon=\underbrace{\sum_{i\le M}\phi_i(\theta_i-\theta_i^\star)}_{\text{可训练：}\phi_M^\top x_M}+\underbrace{\sum_{i\gt M}\phi_i(0-\theta_i^\star)}_{\text{截断：}\theta_i\equiv0}-\epsilon$$</div><div class="why">预测涉及全部方向，但只有前 $M$ 个系数能动</div></div>
+      <div class="step f" data-reveal="resid"><div class="m">$$\hat y-y=\phi_M^\top x_M-\epsilon_M,\quad\epsilon_M:=\epsilon+\sum_{i\gt M}\theta_i^\star\phi_i$$</div><div class="why">截掉的方向并入残差</div></div>
+    </div>
+  </div>
+  <div class="defs"><b>记号</b>$\phi_M,\ x_M$：前 $M$ 个特征与对应参数坐标（$H$ 已对角，故 $z_i=x_i$）；$\epsilon_M$：标签噪声与未保留方向合并后的残差。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§6</span>高斯线性回归（二）：损失恰为二次型</h2>
+  <div class="rec">$v_{i,k+1}=(1-\eta_k\lambda_i)^2v_{i,k}+\eta_k^2\,\textcolor{#b5523b}{\boxed{\textstyle q_{i,k}}}$<span class="tag">▲ 本页：先算期望损失 $L(\theta)$，后面算 $q_{i,k}$ 要用</span></div>
+  <div class="body">
+    <div class="eq">$$\hat y-y=\phi_M^\top x_M-\epsilon_M,\qquad L(\theta)=\tfrac12\,\mathbb E_{(\phi,\epsilon)\sim\mathcal D}\bigl[(\hat y-y)^2\bigr]$$</div>
+    <div class="derive">
+      <div class="step f" data-reveal="loss"><div class="m">$$\mathbb E_{\phi_{\gt M},\epsilon}[\epsilon_M^2]=\sigma^2+\sum_{i\gt M}\lambda_i(\theta_i^\star)^2=\sigma^2+2\delta_M$$</div><div class="why">各项独立零均值；$a_i=\tfrac12\lambda_i\theta_i^{\star2}$</div></div>
+      <div class="step f" data-reveal="loss"><div class="m" style="font-size:23px">$$L(\theta)=\underbrace{\tfrac12\mathbb E_{\phi_M}\bigl[(\phi_M^\top x_M)^2\bigr]}_{\frac12\sum_{i\le M}\lambda_iz_i^2}-\underbrace{\mathbb E_{(\phi,\epsilon)}\bigl[\phi_M^\top x_M\,\epsilon_M\bigr]}_{0}+\underbrace{\tfrac12\mathbb E_{\phi_{\gt M},\epsilon}\bigl[\epsilon_M^2\bigr]}_{\delta_M+\frac12\sigma^2}$$</div><div class="why">展开平方；$\epsilon_M$ 与 $\phi_M$ 独立且零均值</div></div>
+    </div>
+    <div class="key f">平均损失<b>恰好</b>就是前面的二次型，而且没有泰勒余项。</div>
+  </div>
+  <div class="defs"><b>记号</b>$\phi_{\gt M}=(\phi_i)_{i\gt M}$：未保留的特征；$\theta$ 固定，期望只对一个新样本 $(\phi,\epsilon)$ 取。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§6</span>算梯度方差（一）：拆分</h2>
+  <div class="rec">$v_{i,k+1}=(1-\eta_k\lambda_i)^2v_{i,k}+\eta_k^2\,\textcolor{#b5523b}{\boxed{\textstyle q_{i,k}}}$<span class="tag">▲ 本页：$q_{i,k}$ 中单个样本的梯度，先拆成两块</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f"><div class="m">$$g_i=(\phi_M^\top x_M-\epsilon_M)\,\phi_i$$</div><div class="why">单样本梯度 = 误差 × 特征</div></div>
+      <div class="step f"><div class="m">$$g_i=z_i\phi_i^2+b_i\phi_i,\qquad b_i=\sum_{j\le M,\,j\ne i}z_j\phi_j-\epsilon_M$$</div><div class="why">拎出含 $\phi_i$ 的项；$b_i$ 只含 $\phi_{-i},\epsilon$，与 $\phi_i$ 独立</div></div>
+      <div class="step f"><div class="m">$$\mathbb E_{(\phi,\epsilon)}[g_i\mid x]=z_i\,\mathbb E_{\phi_i}[\phi_i^2]+\mathbb E_{\phi_i}[\phi_i]\,\mathbb E_{\phi_{-i},\epsilon}[b_i]=\lambda_i z_i$$</div><div class="why">平均行为不变：仍是二次型的梯度</div></div>
+      <div class="step f"><div class="m">$$\mathrm{Cov}_{(\phi,\epsilon)}\bigl(z_i\phi_i^2,\,b_i\phi_i\bigr)=z_i\,\mathbb E_{\phi_i}[\phi_i^3]\,\mathbb E_{\phi_{-i},\epsilon}[b_i]-\lambda_iz_i\cdot0=0$$</div><div class="why">$\mathbb E_{\phi_i}[\phi_i^3]=0$ ⇒ 两块不相关，方差直接相加</div></div>
+    </div>
+  </div>
+  <div class="defs"><b>记号</b>$g_i$：单样本梯度的第 $i$ 个分量；$(\phi,\epsilon)\sim\mathcal D$：一个新样本；$\phi_{-i}$：除 $\phi_i$ 外的特征；$\mathbb E_{(\phi,\epsilon)}[\,\cdot\mid x]$：固定当前参数 $x$，只对样本取期望。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§6</span>算梯度方差（二）：凑出 $L(\theta)$</h2>
+  <div class="rec">$v_{i,k+1}=(1-\eta_k\lambda_i)^2v_{i,k}+\eta_k^2\,\textcolor{#b5523b}{\boxed{\textstyle q_{i,k}}}$<span class="tag">▲ 本页：单个样本的梯度方差</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f"><div class="m">$$\mathrm{Var}_{\phi_i}(z_i\phi_i^2)=z_i^2(3\lambda_i^2-\lambda_i^2)=2\lambda_i^2z_i^2$$</div><div class="why">高斯四阶矩 $\mathbb E_{\phi_i}[\phi_i^4]=3\lambda_i^2$</div></div>
+      <div class="step f"><div class="m">$$\mathbb E_{(\phi,\epsilon)}[\phi_i^2b_i^2]=\underbrace{\mathbb E_{\phi_i}[\phi_i^2]}_{\lambda_i}\underbrace{\mathbb E_{\phi_{-i},\epsilon}[b_i^2]}_{\sum_{j\le M,j\ne i}\lambda_jz_j^2+2\delta_M+\sigma^2}$$</div><div class="why">独立 ⇒ 期望相乘；$b_i$ 零均值，故这就是 $\mathrm{Var}(b_i\phi_i)$</div></div>
+      <div class="step f"><div class="m">$$2\lambda_i^2z_i^2=\lambda_i^2z_i^2+\lambda_i\,{\color{#b5523b}(\lambda_iz_i^2)}$$</div><div class="why">后一半补上缺的 $j=i$ 项</div></div>
+      <div class="step f"><div class="m">$$\mathrm{Var}_{(\phi,\epsilon)}(g_i\mid x)=\lambda_i\Bigl(\sum_{j\le M}\lambda_jz_j^2+2\delta_M+\sigma^2\Bigr)+\lambda_i^2z_i^2$$</div><div class="why">合并</div></div>
+      <div class="step f"><div class="m">$$=2\lambda_i\,L(\theta)+\lambda_i^2 z_i^2$$</div><div class="why">括号恰为 $2L(\theta)$</div></div>
+    </div>
+    <p class="note f">第一项：全体方向的共同预测误差，经曲率 $\lambda_i$ 放大；第二项：方向 $i$ 自身的波动。<br>噪声取决于当前二阶矩，而不只是 Hessian。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§6</span>递推闭合了</h2>
+  <div class="rec">$v_{i,k+1}=(1-\eta_k\lambda_i)^2v_{i,k}+\eta_k^2\,\textcolor{#b5523b}{\boxed{\textstyle q_{i,k}}}$<span class="tag">▲ 本页：$q_{i,k}$ 写成 $v_{\cdot,k}$ 的函数</span></div>
+  <div class="body" style="gap:8px">
+    <div class="derive">
+      <div class="step f" data-reveal="q"><div class="m">$$q_{i,k}=\mathbb E_{\mathcal B_{\lt k}}\Bigl[\mathrm{Var}_{\mathcal B_k}(\bar g_{i,k}\mid\theta_k)\Bigr]=\mathbb E_{\mathcal B_{\lt k}}\Bigl[\tfrac1{B_k}\mathrm{Var}_{(\phi,\epsilon)}(g_i\mid\theta_k)\Bigr]$$</div><div class="why">$\xi_k$ 是批梯度减去条件均值；批内 $B_k$ 个独立样本取平均</div></div>
+      <div class="step f" data-reveal="q"><div class="m">$$\mathbb E_{\mathcal B_{\lt k}}[z_{i,k}^2]=v_{i,k},\qquad\mathbb E_{\mathcal B_{\lt k}}[2L(\theta_k)]=2\bar E_k+\sigma^2$$</div><div class="why">代入上页的 $\mathrm{Var}_{(\phi,\epsilon)}(g_i\mid x)$，逐项取期望</div></div>
+      <div class="step f" data-reveal="q"><div class="m">$$q_{i,k}=\frac{\lambda_i}{B_k}\Bigl[2\bar E_k+\sigma^2+\lambda_i v_{i,k}\Bigr],\quad\bar E_k=\delta_M+\tfrac12\sum_{j\le M}\lambda_j v_{j,k}$$</div><div class="why">只<em class="hl">线性</em>依赖二阶矩 ⇒ 递推闭合</div></div>
+    </div>
+    <p class="f" data-reveal="sigma" style="font-size:21px"><b>$\sigma^2=0$ 是什么意思？</b>标签没有噪声：$y=\phi^\top\theta^\star$ 完全由特征决定。但 SGD 噪声并不消失：</p>
+    <div class="eq f" data-reveal="sigma" style="font-size:22px">$$\sigma^2=0:\quad q_{i,k}=\frac{\lambda_i}{B_k}\Bigl[\underbrace{2\delta_M}_{\text{容量外：像标签噪声}}+\underbrace{\textstyle\sum_{j\le M}\lambda_jv_{j,k}+\lambda_iv_{i,k}}_{\text{未学完：样本不同，梯度不同}}\Bigr]$$</div>
+    <p class="note f" data-reveal="sigma" style="font-size:18px">只有 $\bar E_k=0$（$M=\infty$ 且全部学完）时噪声才归零：这部分噪声随损失一起下降；$\sigma^2$ 则是训练再久也不消失的部分。</p>
+  </div>
+  <div class="defs"><b>记号</b>$B_k$：第 $k$ 步批量；$\bar E_k=\mathbb E_{\mathcal B_{\lt k}}[L(\theta_k)]-\tfrac12\sigma^2$：对迭代历史平均的超额损失。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§7</span>写成一阶线性 ODE</h2>
+  <div class="rec">$\textcolor{#b5523b}{\boxed{\textstyle v_{i,k+1}=(1-\eta_k\lambda_i)^2v_{i,k}+\eta_k^2\,q_{i,k}}}$<span class="tag">▲ 本页：代入 $q_{i,k}$，整条递推 → 连续时间</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f"><div class="m">$$v_{i,k+1}=(1-2\eta_k\lambda_i+\eta_k^2\lambda_i^2)v_{i,k}+\eta_k^2q_{i,k}$$</div><div class="why">展开 $(1-\eta_k\lambda_i)^2$</div></div>
+      <div class="step f"><div class="m" style="font-size:22px">$$\frac{v_{i,k+1}-v_{i,k}}{\eta_k}=-2\lambda_iv_{i,k}+\eta_k\lambda_i^2v_{i,k}+\frac{\eta_k}{B_k}\Bigl[\lambda_i(2\bar E_k+\sigma^2)+\lambda_i^2v_{i,k}\Bigr]$$</div><div class="why">减去 $v_{i,k}$，除以内禀时间步 $\eta_k$</div></div>
+      <div class="step f"><div class="m">$$\gamma:=\eta/B$$</div><div class="why">有效学习率：$\eta$ 大、$B$ 小 ⇒ 噪声多</div></div>
+      <div class="step f"><div class="m">$$\frac{dv_i}{dt}=-2\lambda_i v_i+\gamma(t)\lambda_i\bigl(2\bar E(t)+\sigma^2\bigr)+\gamma(t)\lambda_i^2v_i$$</div><div class="why">差分 → 导数；略去修正项 $\eta_k\lambda_i^2v_{i,k}$</div></div>
+    </div>
+    <div class="key f">GD 中各方向解耦；现在它们通过 $\bar E$ <b>耦合</b>——任一方向的残差都会变成其他方向的梯度噪声。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§8</span>积分因子法求解</h2>
+  <div class="rec">$\frac{dv_i}{dt}=-2\lambda_iv_i+\textcolor{#b5523b}{\boxed{\textstyle \gamma(t)\lambda_i\bigl(2\bar E(t)+\sigma^2\bigr)+\gamma(t)\lambda_i^2v_i}}$<span class="tag">▲ 本页：红框记为 $S_i$，解出 $v_i(t)$</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f"><div class="m">$$\dot v_i+2\lambda_iv_i=S_i(t),\quad S_i=\gamma\lambda_i(2\bar E+\sigma^2)+\gamma\lambda_i^2v_i$$</div><div class="why">噪声注入项记为 $S_i$</div></div>
+      <div class="step f"><div class="m">$$\frac{d}{dt}\bigl(e^{2\lambda_i t}v_i\bigr)=e^{2\lambda_i t}\bigl(\dot v_i+2\lambda_iv_i\bigr)=e^{2\lambda_i t}S_i$$</div><div class="why">两边乘 $e^{2\lambda_it}$</div></div>
+      <div class="step f"><div class="m">$$e^{2\lambda_i t}v_i(t)-v_i(0)=\int_0^te^{2\lambda_i r}S_i(r)\,dr$$</div><div class="why">从 $0$ 积到 $t$；$r$ 为注入时刻</div></div>
+      <div class="step f"><div class="m">$$v_i(t)={\color{#3c8a5a}v_i(0)e^{-2\lambda_i t}}+{\color{#b5523b}\int_0^t e^{-2\lambda_i(t-r)}S_i(r)\,dr}$$</div><div class="why">两边除以 $e^{2\lambda_it}$</div></div>
+    </div>
+    <p class="f" style="text-align:center"><span style="color:var(--green)">初始误差：与 GD 相同地衰减</span> &nbsp;+&nbsp; <span style="color:var(--accent2)">历史噪声：经过 $t-r$ 后按 $e^{-2\lambda_i(t-r)}$ 遗忘</span></p>
+  </div>
+  <div class="defs"><b>记号</b>$S_i(t)$：方向 $i$ 的噪声源；$r$：噪声的注入时刻。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§8</span>汇总成总超额损失</h2>
+  <div class="rec">$\frac{dv_i}{dt}=-2\lambda_iv_i+\gamma(t)\lambda_i\bigl(2\textcolor{#b5523b}{\boxed{\textstyle \bar E(t)}}+\sigma^2\bigr)+\gamma(t)\lambda_i^2v_i$<span class="tag">▲ 本页：各方向的解汇总成 $\bar E(t)$</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f"><div class="m">$$\bar E(t)=\delta_M+\sum_{i\le M}\tfrac12\lambda_i v_i(t)$$</div><div class="why">乘 $\tfrac12\lambda_i$，把二阶矩换回损失</div></div>
+      <div class="step f"><div class="m">$$=\delta_M+\sum_{i\le M}\tfrac12\lambda_i v_i(0)e^{-2\lambda_i t}+\tfrac12\int_0^t\sum_{i\le M}\lambda_i e^{-2\lambda_i(t-r)}S_i(r)\,dr$$</div><div class="why">代入每个方向的解</div></div>
+      <div class="step f" data-reveal="substitute"><div class="m">$$\tfrac12\lambda_iv_i(0)=\tfrac12\lambda_iz_i(0)^2=a_i\ \Rightarrow\ \text{前两项}=E_M(t)$$</div><div class="why">零初始化是确定性的</div></div>
+    </div>
+    <div class="eq f" data-reveal="result">$$\boxed{\;\bar E(t)=\underbrace{E_M(t)}_{\text{确定性部分}}+\underbrace{\tfrac12\int_0^t\sum_{i\le M}\lambda_i\, e^{-2\lambda_i(t-r)}\,S_i(r)\,dr}_{\text{历史噪声的残留}}\;}$$</div>
+    <div class="key f" data-reveal="result">SGD 损失 = 无噪声的 GD 损失 + 噪声积分：$S_i(r)$ 管注入，$e^{-2\lambda_i(t-r)}$ 管遗忘。</div>
+  </div>
+</section>
+
+<!-- ===================== PART III ===================== -->
+<section class="slide section">
+  <div class="num">PART III</div>
+  <h1>Functional Scaling Law</h1>
+  <p>两个剩余的难点：自反馈与有限核</p>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§9</span>还剩两个问题</h2>
+  <div class="rec">$\bar E(t)=E_M(t)+\tfrac12\int_0^t\textcolor{#b5523b}{\boxed{\textstyle \sum_{i\le M}\lambda_ie^{-2\lambda_i(t-r)}}}\,\textcolor{#b5523b}{\boxed{\textstyle S_i(r)}}\,dr$<span class="tag">▲ 本页：两个红框各有一个难点</span></div>
+  <div class="body">
+    <ol style="padding-left:1.3em">
+      <li class="f" style="margin-bottom:18px"><b>自反馈</b>：$S_i$ 含 $\bar E$，未知量同时出现在等式两边——噪声抬高损失，损失又产生更多噪声。</li>
+      <li class="f"><b>核依赖 $M$</b>：积分里的核是有限和 $\sum_{i\le M}\lambda_i^2e^{-2\lambda_iu}$，希望换成简洁的幂律。</li>
+    </ol>
+    <p class="note f">完整证明见 Li et al. 定理 4.2；这里只讲思路与结论。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§9</span>第一步：Volterra 积分方程</h2>
+  <div class="rec">$\bar E(t)=E_M(t)+\tfrac12\int_0^t\sum_{i\le M}\lambda_ie^{-2\lambda_i(t-r)}\,\textcolor{#b5523b}{\boxed{\textstyle S_i(r)}}\,dr$<span class="tag">▲ 本页：$S_i$ 里含 $\bar E$：自反馈</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f"><div class="m">$$0\le\lambda_iv_i\le2\bar E\ \Rightarrow\ \gamma\lambda_i(2\bar E+\sigma^2)\le S_i\le\gamma\lambda_i(4\bar E+\sigma^2)$$</div><div class="why">单方向损失 ≤ 总损失</div></div>
+      <div class="step f"><div class="m" style="font-size:22px">$$\bar E(t)\asymp\underbrace{E_M(t)+\sigma^2\!\int_0^t\!K_M(t-r)\gamma(r)dr}_{g(t)}+\underbrace{\int_0^t\!K_M(t-r)\gamma(r)\bar E(r)dr}_{(\mathcal T\bar E)(t)}$$</div><div class="why">代回 §8；$\bar E$ 出现在等式两边</div></div>
+      <div class="step f"><div class="m">$$\bar E=g+\mathcal Tg+\mathcal T^2g+\cdots$$</div><div class="why">噪声 → 损失 → 更多噪声 → …</div></div>
+      <div class="step f"><div class="m">$$K_M(t/2)\asymp K_M(t),\ \ \textstyle\int_0^\infty K_M\lt\infty\ \Rightarrow\ K_M*K_M\lesssim K_M$$</div><div class="why">幂律核尺度不变（$t\lesssim M^\beta$）；$\beta\gt1$ 迹有限</div></div>
+      <div class="step f"><div class="m">$$\mathcal T^kg\le c^{k-1}\,\mathcal Tg\ \ (c\lt1)\ \Rightarrow\ \bar E\asymp g+\mathcal Tg$$</div><div class="why">$\gamma_{\max}$ 足够小时 $c\lt1$</div></div>
+    </div>
+    <div class="key f">高阶反馈都不超过第一轮的常数倍：只算第一轮就得到正确量级（论文引理 4.9、推论 4.10）。</div>
+  </div>
+  <div class="defs"><b>记号</b>$K_M(u)=\sum_{i\le M}\lambda_i^2e^{-2\lambda_iu}$：遗忘核（一个 $\lambda_i$ 来自注入，一个来自换回损失）；$\mathcal Tf(t)=\int_0^tK_M(t-r)\gamma(r)f(r)dr$；$*$：卷积；$\gamma_{\max}=\sup_r\gamma(r)$。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§9</span>第二步：有限核换成幂律</h2>
+  <div class="rec">$\bar E(t)=E_M(t)+\tfrac12\int_0^t\textcolor{#b5523b}{\boxed{\textstyle \sum_{i\le M}\lambda_ie^{-2\lambda_i(t-r)}}}\,S_i(r)\,dr$<span class="tag">▲ 本页：核里的有限和 → 幂律</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f"><div class="m">$$\text{核的权重： }\lambda_i^2\asymp i^{-2\beta}=i^{-1-(2-1/\beta)\beta}$$</div><div class="why">与 §4 同构：有效指数 $s\mapsto2-1/\beta$</div></div>
+      <div class="step f"><div class="m">$$K_\infty(u)\asymp(1+u)^{-(2-1/\beta)}$$</div><div class="why">直接套用 §4 的结论</div></div>
+      <div class="step f"><div class="m">$$\int_{M^\beta}^\infty K_\infty\asymp M^{1-\beta}$$</div><div class="why">$u\gtrsim M^\beta$ 后有限核转为指数衰减</div></div>
+      <div class="step f"><div class="m">$$s\le1-\tfrac1\beta\ \Rightarrow\ M^{1-\beta}\le M^{-s\beta}$$</div><div class="why">困难区间：这部分被截断损失吸收</div></div>
+    </div>
+    <div class="key f">因此在困难区间 $s\le1-1/\beta$ 内，可以在整个积分里直接用无限核 $K_\infty$。</div>
+  </div>
+  <div class="defs"><b>记号</b>$K_\infty(u)=\sum_{i\ge1}\lambda_i^2e^{-2\lambda_iu}$：无限核；$M^\beta$：学会最后一个保留方向的时间尺度。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§9</span>遗忘核的图像</h2>
+  <div class="rec">$\bar E(t)=E_M(t)+\tfrac12\int_0^t\textcolor{#b5523b}{\boxed{\textstyle \sum_{i\le M}\lambda_ie^{-2\lambda_i(t-r)}}}\,S_i(r)\,dr$<span class="tag">▲ 本页：核的直观含义</span></div>
+  <div class="body">
+    <div class="cols">
+      <figure><img class="fig" src="assets/fig_kernel.svg" style="max-height:330px"><figcaption>每个时刻注入的噪声，按幂律核衰减到 $t$</figcaption></figure>
+      <div>
+        <p class="f">时刻 $r$ 注入：$\gamma(r)\times\bigl[\bar E(r)+\sigma^2\bigr]$</p>
+        <p class="f" style="margin-top:14px">到时刻 $t$ 还剩：$\times(1+t-r)^{-(2-1/\beta)}$</p>
+        <p class="f" style="margin-top:14px">$t$ 时刻的损失 = 所有历史残留之和。</p>
+        <p class="f note" style="margin-top:14px">核按幂律而非指数衰减：早期噪声消退得<b>慢</b>，所以整段学习率历史都重要。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Functional Scaling Law</h2>
+  <div class="body">
+    <div class="eq" style="font-size:27px">$$\begin{aligned}\bar E(t)\asymp{}
+      &\textcolor{#2f5d8a}{\underbrace{M^{-s\beta}}_{\text{容量截断}}}
+      +\textcolor{#3c8a5a}{\underbrace{(1+t)^{-s}}_{\text{训练时间}}}\\
+      &+\textcolor{#b5523b}{\underbrace{\int_0^t\frac{\gamma(r)\bigl[(1+r)^{-s}+\sigma^2\bigr]}{(1+t-r)^{2-1/\beta}}\,dr}_{\text{所有历史噪声的残留}}}
+    \end{aligned}$$</div>
+    <ul>
+      <li class="f"><span style="color:#2f5d8a"><b>容量</b></span>：模型大小带来的截断损失（§3–4）</li>
+      <li class="f"><span style="color:#3c8a5a"><b>时间</b></span>：确定性幂律，$t$ 为累计步长（§4）</li>
+      <li class="f"><span style="color:#b5523b"><b>噪声</b></span>：时刻 $r$ 的注入 $\propto\gamma(r)\times$ 当时的损失，再经遗忘核衰减到 $t$（§5–9）</li>
+    </ul>
+    <div class="key f"><b>Functional</b>：损失是整条学习率调度 $\gamma(\cdot)$ 的泛函——累计步长 $t$ 相同，调度形状不同，损失也不同。</div>
+    <p class="note f">适用范围：保留前 $M$ 个方向，且处在困难区间 $s\le1-1/\beta$（Li et al. 定理 4.2）；一般区间见定理 4.3–4.5。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§10</span>学习率调度的作用</h2>
+  <div class="rec">$\bar E(t)\asymp M^{-s\beta}+(1+t)^{-s}+\textcolor{#b5523b}{\boxed{\textstyle \int_0^t\frac{\gamma(r)\bigl[(1+r)^{-s}+\sigma^2\bigr]}{(1+t-r)^{2-1/\beta}}dr}}$<span class="tag">▲ 本页：噪声项随调度 $\gamma(\cdot)$ 的变化</span></div>
+  <div class="body">
+    <div class="derive">
+      <div class="step f"><div class="m">$$\text{令 }u=t-r:\quad\gamma\sigma^2\int_0^t(1+u)^{-(2-1/\beta)}du\;\xrightarrow{t\to\infty}\;\gamma\sigma^2\,\frac{\beta}{\beta-1}$$</div><div class="why">恒定 $\gamma$ 留下噪声平台</div></div>
+      <div class="step f"><div class="m">$$t=\gamma D$$</div><div class="why">共 $D/B$ 步，每步走 $\eta=\gamma B$</div></div>
+      <div class="step f"><div class="m">$$(\gamma D)^{-s}\asymp\gamma\sigma^2\ \Rightarrow\ \underbrace{\gamma\asymp D^{-\frac{s}{1+s}}}_{\text{学习率}},\quad \underbrace{\bar E\asymp D^{-\frac{s}{1+s}}}_{\text{损失}}$$</div><div class="why">平衡确定性项与平台</div></div>
+    </div>
+    <figure class="f"><img class="fig" src="assets/fig_schedule.svg" style="max-height:175px"><figcaption>末段衰减 $\gamma$：减弱后期注入，让早先的噪声继续消退</figcaption></figure>
+  </div>
+  <div class="defs"><b>记号</b>$D$：总样本数；$\beta/(\beta-1)=\int_0^\infty(1+u)^{-(2-1/\beta)}du$：噪声平台的系数。</div>
+</section>
+
+<section class="slide">
+  <h2><span class="sec">§11</span>In Retrospect</h2>
+  <div class="body" style="font-size:23px">
+    <ul>
+      <li class="f">我们始终在分析向量型参数——把所有参数拉直成一个向量，真的合理吗？</li>
+      <li class="f">推导“干净”得反而让人不安：
+        <ul style="margin-top:4px">
+          <li>“差距 = 极小点处的二次型”只在 $\theta^\star$ 附近有泰勒展开撑腰</li>
+          <li>两条幂律 $\lambda_i\asymp i^{-\beta}$、$a_i\asymp i^{-1-s\beta}$ 来自观测，又被用来解释观测</li>
+          <li>噪声分析依赖线性模型与可控的四阶矩（我们用高斯，论文用 hypercontractivity）——能拟合现象，但解释还不够本质</li>
+        </ul>
+      </li>
+    </ul>
+    <div class="key f">研究这背后的科学，应当用<b>数学的方法，物理的视角</b>。</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>与原论文对照（一）：覆盖了什么</h2>
+  <div class="body">
+    <table class="cmp">
+      <tr><th>论文</th><th>内容</th><th>本讲</th><th>覆盖</th></tr>
+      <tr class="f" data-reveal="core"><td>假设 2.3、2.5</td><td>容量 $\lambda_j\asymp j^{-\beta}$；难度 $\lvert\theta_j^*\rvert^2\asymp j^{-1}\lambda_j^{s-1}$</td><td>§3–4</td><td><span class="cv y">覆盖</span>等价于 $a_i\asymp i^{-1-s\beta}$</td></tr>
+      <tr class="f" data-reveal="core"><td>§3 式 (7)(8)</td><td>内禀时间：SDE 时间变换 $t=\int\varphi$</td><td>§2</td><td><span class="cv y">覆盖</span>换路线：离散 GD 的 $T_1$</td></tr>
+      <tr class="f" data-reveal="core"><td>引理 4.8</td><td>噪声结构 $\Sigma\asymp(2E+\sigma^2)\nabla^2R$</td><td>§5–6</td><td><span class="cv p">部分</span>高斯特例 $\rho_-=1,\rho_+=2$</td></tr>
+      <tr class="f" data-reveal="core"><td>式 (15)–(17)</td><td>Volterra 方程；尺度不变 ⇒ 只算第一轮</td><td>§7–9</td><td><span class="cv y">覆盖</span>思路完整，常数未追踪</td></tr>
+      <tr class="f" data-reveal="core"><td>定理 4.2</td><td>FSL：困难区间，top-$M$</td><td>§9 后 FSL 页</td><td><span class="cv p">部分</span>证明梗概（附录 C 未覆盖）</td></tr>
+      <tr class="f" data-reveal="rest"><td>定理 4.3–4.6</td><td>一般 $s$；$\sigma=0$；random-$M$ 特征</td><td>—</td><td><span class="cv n">未覆盖</span></td></tr>
+      <tr class="f" data-reveal="rest"><td>定理 5.2</td><td>恒定学习率：$\gamma_{\rm opt},E_{\rm opt}\asymp D^{-s/(1+s)}$</td><td>§10</td><td><span class="cv p">部分</span>只做数据最优</td></tr>
+      <tr class="f" data-reveal="rest"><td>定理 5.3–5.4</td><td>指数衰减、WSD 的 scaling law（表 1）</td><td>§10 图</td><td><span class="cv n">未覆盖</span>仅定性</td></tr>
+      <tr class="f" data-reveal="rest"><td>§6 实验</td><td>核回归验证；0.1B–1B LLM 拟合；FSL 最优调度</td><td>—</td><td><span class="cv n">未覆盖</span></td></tr>
+    </table>
+  </div>
+  <div class="defs"><b>说明</b>“覆盖”：有完整推导；“部分”：特例或只到证明梗概；“未覆盖”：本讲没有涉及。论文编号指 arXiv:2509.19189v4。</div>
+</section>
+
+<section class="slide">
+  <h2>与原论文对照（二）：路线差异</h2>
+  <div class="body">
+    <table class="cmp">
+      <tr><th>环节</th><th>本讲</th><th>论文</th></tr>
+      <tr class="f"><td>二次型从哪来</td><td>极小点处泰勒展开，再<b>假设</b>全程差距 $=\tfrac12x^\top Hx$</td><td>模型对参数线性，$E(v)=\tfrac12\lVert W^\top v-\theta^*\rVert_H^2$ 处处精确；经 NTK 特征联系神经网络</td></tr>
+      <tr class="f"><td>噪声方差</td><td>高斯特征，精确算出</td><td>hypercontractivity：四阶矩被二阶矩控制，只要上下界</td></tr>
+      <tr class="f"><td>连续化</td><td>离散二阶矩递推 → ODE</td><td>Itô SDE + 时间变换，学习率只留在扩散项</td></tr>
+      <tr class="f"><td>自反馈</td><td colspan="2" style="text-align:center">相同：Neumann 级数 + 核的尺度不变性（引理 4.9、推论 4.10）</td></tr>
+    </table>
+    <div class="key f">一个呼应：§4 无噪声的计算最优指数 $C^{-s\beta/(1+\beta)}$，正是论文在困难区间用 WSD 达到的指数（指数衰减差一个 $\log$）；恒定学习率被噪声平台拖累到 $C^{-s\beta/(1+s\beta+\beta)}$。</div>
+  </div>
+  <div class="defs"><b>记号</b>$W$：特征投影；$\varphi$：物理时间的学习率；$\rho_\pm$：hypercontractivity 常数；$C=MD$：论文的计算量（困难区间 $\gamma_{\rm opt}\asymp1$，故 $t\asymp D$，与 §4 的 $C\asymp Mt$ 一致）。</div>
+</section>
+
+<section class="slide">
+  <h2>Takeaways</h2>
+  <div class="body">
+    <div class="tk">
+      <div class="card f"><div class="n">1</div><b>一个核心假设</b><div>差距 $=\tfrac12x^\top Hx$ ⇒ 各方向独立指数衰减；时间是累计步长 $t=\sum_k\eta_k$</div></div>
+      <div class="card f"><div class="n">2</div><b>幂律来自叠加</b><div>幂律谱上许多指数衰减的子任务叠加 ⇒ $E_M\asymp M^{-s\beta}+(1+t)^{-s}$</div></div>
+      <div class="card f"><div class="n">3</div><b>噪声 ∝ 损失 × 曲率</b><div>噪声经幂律核 $(1+t-r)^{-(2-1/\beta)}$ 遗忘；核尺度不变 ⇒ 只算第一轮反馈</div></div>
+      <div class="card f"><div class="n">4</div><b>调度决定效率</b><div>恒定学习率有噪声平台；WSD 在困难区间恢复无噪声指数 $C^{-s\beta/(1+\beta)}$</div></div>
+    </div>
+    <div class="warn f">本讲覆盖定理 4.2 的推导链；成立前提：<b>二次型差距 · 嵌套截断 · 两条幂律 · 四阶矩可控</b></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>参考文献</h2>
+  <div class="body" style="font-size:17px;gap:8px;line-height:1.45">
+    <p>Li, B., Chen, F., Huang, Z., Wang, L., &amp; Wu, L. (2025). <i>Functional Scaling Laws in Kernel Regression: Loss Dynamics and Learning Rate Schedules.</i> arXiv:2509.19189.</p>
+    <p>Xie, Z., Tang, Q.-Y., Cai, Y., Sun, M., &amp; Li, P. (2022). <i>On the Power-Law Hessian Spectrums in Deep Learning.</i> arXiv:2201.13011.</p>
+    <p>Hestness, J., Narang, S., Ardalani, N., et al. (2017). <i>Deep Learning Scaling is Predictable, Empirically.</i> arXiv:1712.00409.</p>
+    <p>Kaplan, J., McCandlish, S., Henighan, T., et al. (2020). <i>Scaling Laws for Neural Language Models.</i> arXiv:2001.08361.</p>
+    <p>Hoffmann, J., Borgeaud, S., Mensch, A., et al. (2022). <i>Training Compute-Optimal Large Language Models.</i> arXiv:2203.15556.</p>
+    <p>Tissue, H., Wang, V., &amp; Wang, L. (2024). <i>Scaling Law with Learning Rate Annealing.</i> arXiv:2408.11029.</p>
+    <p>Luo, K., Wen, H., Hu, S., et al. (2025). <i>A Multi-Power Law for Loss Curve Prediction Across Learning Rate Schedules.</i> ICLR 2025.</p>
+    <p class="note" style="margin-top:16px">原文博客：yuhanchi.github.io/writing/from-hessian-to-functional-scaling-law</p>
+    <p style="text-align:center;font-size:40px;margin-top:20px;font-family:sans-serif;color:var(--accent)">谢谢</p>
+  </div>
+</section>
+
+</div>
+<div id="progress"></div>
+<div id="hint">→ / 空格 下一步 · ← 上一步 · f 全屏</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const deck=document.getElementById('deck');
+let cur=0,step=0,shown=-1;
+// Explicit semantic groups beat fixed-size chunks: each click should complete one thought.
+const cache=new Map();
+function frags(s){
+  if(cache.has(s))return cache.get(s);
+  s.querySelectorAll('figure.f').forEach(x=>x.classList.remove('f'));   // figures show immediately
+  const items=[...s.querySelectorAll('.f')], U=[];
+  for(let i=0;i<items.length;){
+    const el=items[i], group=[];
+    if(el.dataset.reveal!==undefined){
+      // data-reveal="a" marks all elements belonging to semantic group a.
+      const key=el.dataset.reveal;
+      while(i<items.length&&items[i].dataset.reveal===key)group.push(items[i++]);
+    }else if(el.closest('.derive')){
+      // A derivation click reveals at most two lines, plus its concluding annotation.
+      const d=el.closest('.derive');
+      while(i<items.length&&items[i].closest('.derive')===d&&group.length<2)group.push(items[i++]);
+      while(i<items.length&&items[i].matches('.key,.note'))group.push(items[i++]);
+    }else if(el.matches('li,tr')){
+      // Lists and tables are one thought, not one row per click.
+      const parent=el.parentElement;
+      while(i<items.length&&items[i].parentElement===parent&&items[i].matches('li,tr'))group.push(items[i++]);
+    }else if(el.matches('p')){
+      // Consecutive explanatory paragraphs (e.g. a figure caption column) stay together.
+      const parent=el.parentElement;
+      while(i<items.length&&items[i].tagName==='P'&&items[i].parentElement===parent)group.push(items[i++]);
+      while(i<items.length&&items[i].matches('.key,.note'))group.push(items[i++]);
+    }else{
+      group.push(items[i++]);
+      while(i<items.length&&items[i].matches('.note'))group.push(items[i++]);
+    }
+    U.push(group);
+  }
+  cache.set(s,U);return U;
+}
+slides.forEach((s,i)=>{if(i>0){const f=document.createElement('div');f.className='footer';
+  f.innerHTML='<span>从二次型 Hessian 到 Functional Scaling Law</span><span>'+(i+1)+' / '+slides.length+'</span>';s.appendChild(f);}});
+// Scale about the top-left corner and snap the offset to whole pixels, so text is not rasterised at sub-pixel positions.
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720)*0.98;
+  deck.style.transform=`scale(${k})`;
+  deck.style.left=Math.round((innerWidth-1280*k)/2)+'px';deck.style.top=Math.round((innerHeight-720*k)/2)+'px';}
+function render(){
+  const s=slides[cur], entering=shown!==cur;
+  // On entering a slide, apply its fragment state instantly; only the slide itself fades in.
+  if(entering)s.classList.add('noanim');
+  slides.forEach((x,i)=>x.classList.toggle('active',i===cur));
+  const fs=frags(s);
+  fs.forEach((u,j)=>u.forEach(f=>{f.classList.toggle('on',j<step);f.classList.remove('past','cur');}));
+  // while a derivation is in progress: fade earlier units, highlight the newest
+  const curU=fs[step-1]||[];
+  s.querySelectorAll('.derive').forEach(d=>{
+    if(!curU.some(x=>d.contains(x)))return;
+    d.querySelectorAll('.step.f.on').forEach(x=>x.classList.add(curU.includes(x)?'cur':'past'));
+  });
+  if(entering){void s.offsetWidth;s.classList.remove('noanim');shown=cur;}
+  document.getElementById('progress').style.transform=`scaleX(${(cur+1)/slides.length})`;
+  history.replaceState(null,'','#'+(cur+1));
+}
+function next(){const n=frags(slides[cur]).length;if(step<n)step++;else if(cur<slides.length-1){cur++;step=0;}else return;render();}
+function prev(){if(step>0)step--;else if(cur>0){cur--;step=frags(slides[cur]).length;}else return;render();}
+function go(n,all){cur=Math.max(0,Math.min(slides.length-1,n));step=all?frags(slides[cur]).length:0;render();}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='PageDown')go(cur+1,false);else if(e.key==='PageUp')go(cur-1,false);
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1,true);
+  else if(e.key==='a')go(cur,true);
+  else if(e.key==='f')document.documentElement.requestFullscreen?.();});
+addEventListener('click',e=>{if(e.target.closest('a'))return;e.clientX>innerWidth/3?next():prev();});
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)(d<0?next:prev)();tx=null;});
+document.addEventListener('DOMContentLoaded',()=>{
+  renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+  fit();go((parseInt(location.hash.slice(1))||1)-1);});
+</script>
+</body>
+</html>
