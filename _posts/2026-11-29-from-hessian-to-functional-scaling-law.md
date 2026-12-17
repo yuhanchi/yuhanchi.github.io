@@ -20,7 +20,7 @@ When we switch from GD to SGD, we want the expected loss, and we are missing the
 
 <figure class="figure-wide">
   <a href="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.svg' | relative_url }}" title="Open scalable figure"><img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png' | relative_url }}" alt="Three panels above the Functional Scaling Law. (1) Hessian eigenvalues decaying as a power law, with the first M directions trained and the rest left at initialization. (2) Single-direction exponential decays that add up to a power-law learning curve. (3) Expected loss under a constant and a decayed learning-rate schedule, with the gap above noiseless GD shaded as surviving noise. Each panel is colored like its term in the law below." width="2160" height="1116" loading="lazy"></a>
-  <figcaption><strong>Figure 1.</strong> The route of this post in one picture. (1) A finite model learns only the top \(M\) Hessian directions; the untouched tail leaves the capacity floor \(M^{-s\beta}\) (Sections 3–4). (2) Each direction decays exponentially, and a power-law spectrum turns their sum into the power law \((1+t)^{-s}\) (Section 4). (3) Under SGD, noise injected at time \(r\) fades through a forgetting kernel, so the loss at \(t\) depends on the whole schedule \(\gamma(\cdot)\): decaying \(\gamma\) at the end removes noise that a constant rate keeps (Sections 5–10). Each term of Eq. (43) is drawn in the color of its panel. Curves are schematic, with \(\beta=2\), \(s=1/2\); panel 3 evaluates the last two terms of Eq. (43) numerically.</figcaption>
+  <figcaption><strong>Figure 1.</strong> The route of this post in one picture. (1) A finite model learns only the top \(M\) Hessian directions; the untouched tail leaves the capacity floor \(M^{-s\beta}\) (Sections 3–4). (2) Each direction decays exponentially, and a power-law spectrum turns their sum into the power law \((1+t)^{-s}\) (Section 4). (3) Under SGD, noise injected at time \(r\) fades through a forgetting kernel, so the loss at \(t\) depends on the whole schedule \(\gamma(\cdot)\): decaying \(\gamma\) at the end removes noise that a constant rate keeps (Sections 5–10). Each term of Eq. (50) is drawn in the color of its panel. Curves are schematic, with \(\beta=2\), \(s=1/2\); panel 3 evaluates the last two terms of Eq. (50) numerically.</figcaption>
 </figure>
 
 ### Notation
@@ -38,7 +38,9 @@ GD is gradient descent, SGD is stochastic gradient descent, and ODE is ordinary 
 | $$\phi,y,\hat y,\epsilon,\sigma^2,\epsilon_M,b_i$$ | Feature vector, label, prediction, label noise, its variance, the residual from label noise and omitted features, and the part of the residual independent of feature $$i$$. |
 | $$\phi_M,x_M,\bar g_k,B_k,\gamma$$ | Retained features, retained displacement coordinates, batch-average gradient at step $$k$$, batch size, and the effective rate $$\gamma=\eta/B$$. |
 | $$S_i,r,u,K_M$$ | Noise source in the second-moment ODE, the time at which noise was injected, the time elapsed since injection, and the forgetting kernel. |
-| $$\gamma_{\max},D,\mathcal T_M,b,c,\Gamma$$ | Maximum effective rate, number of fresh training samples, the integral operator with kernel $$K_M$$, deterministic loss plus label variance, a positive constant in the power-law estimate, and the Gamma function. |
+| $$\gamma_{\max},D,\mathcal T,\mathcal T_M,b,c,\Gamma$$ | Maximum effective rate, number of fresh training samples, the integral operators with the power-law kernel $$K$$ and with $$K_M$$, deterministic loss plus label variance, a positive constant in the power-law estimates, and the Gamma function. |
+| $$N,\rho,q,C_K$$ | Noise part of the loss $$N=\bar E-E_M$$, the contraction constant of the remainder, the ratio between successive rounds of noise, and the self-convolution constant of $$K$$ (Section 9). Not to be confused with the integration variables $$\rho,q$$ of Section 4 or the noise mean square $$q_{i,k}$$. |
+| $$L_k,T_k,L_0,A_j,B_j,a_j$$ | Fitted loss after step $$k$$, intrinsic time after step $$k$$, and the constants of the discretized law (Section 10). |
 
 ## 1. A Taylor expansion gives a quadratic
 
@@ -488,39 +490,112 @@ Eq. (38) is not yet usable as a scaling law, for two reasons:
 
 The mathematics here is harder: it needs squeezing inequalities and a series expansion of an integral equation. The below content is mostly done by AI; for the full proof see Theorem 4.2 of Li et al.
 
-**Step one: turn the self-feedback into an integral equation.** The loss in each direction is at most the total excess loss, $$0\le\lambda_iv_i\le2\bar E$$. Putting this into Eq. (33) squeezes $$S_i$$ between $$\gamma\lambda_i(2\bar E+\sigma^2)$$ and $$\gamma\lambda_i(4\bar E+\sigma^2)$$. Both sides are $$\lambda_i$$ times a factor independent of the direction, so the sum over $$i$$ can be pulled out and defined as the forgetting kernel ($$u$$ is the time elapsed since the injection):
+**Step one: turn the self-feedback into an integral inequality.** Write $$N=\bar E-E_M$$ for the part of the loss caused by noise; by Eq. (38) it is the noise integral. The loss in each direction is at most the total excess loss, $$0\le\lambda_iv_i\le2\bar E$$. Putting this into Eq. (33) squeezes $$S_i$$ between $$\gamma\lambda_i(2\bar E+\sigma^2)$$ and $$\gamma\lambda_i(4\bar E+\sigma^2)$$. Both sides are $$\lambda_i$$ times a factor independent of the direction, so the sum over $$i$$ can be pulled out and defined as the forgetting kernel ($$u$$ is the time elapsed since the injection):
 
 $$
 K_M(u)=\sum_{i\le M}\lambda_i^2e^{-2\lambda_i u}.
 \tag{39}
 $$
 
-The first $$\lambda_i$$ in the kernel comes from the gradient noise injected into this direction, the second from converting squared parameter error into loss, and the exponential is the fraction of that noise still left after time $$u$$. Up to constant factors, Eq. (38) becomes
+The first $$\lambda_i$$ in the kernel comes from the gradient noise injected into this direction, the second from converting squared parameter error into loss, and the exponential is the fraction of that noise still left after time $$u$$. On the lower side use $$2\bar E+\sigma^2\ge E_M+\sigma^2$$, on the upper side $$4\bar E+\sigma^2\le4(\bar E+\sigma^2)$$; Eq. (38) becomes
 
 $$
-\bar E(t)\asymp E_M(t)+\int_0^tK_M(t-r)\,\gamma(r)\,\bigl[\bar E(r)+\sigma^2\bigr]\,dr .
+\tfrac12\int_0^tK_M(t-r)\,\gamma(r)\bigl[E_M(r)+\sigma^2\bigr]dr
+\;\le\;N(t)\;\le\;
+2\int_0^tK_M(t-r)\,\gamma(r)\bigl[\bar E(r)+\sigma^2\bigr]dr .
 \tag{40}
 $$
 
-The integral only involves past times, so this is a Volterra-type integral equation: $$\bar E$$ appears inside its own integral. The key point is that the kernel has finite total mass:
+The upper bound only involves past times and contains $$\bar E=E_M+N$$ itself, so it is a Volterra-type integral inequality. The kernel has finite total mass:
 
 $$
 \int_0^\infty K_M(u)\,du=\sum_{i\le M}\lambda_i^2\cdot\frac1{2\lambda_i}=\tfrac12\sum_{i\le M}\lambda_i<\infty ,
 \tag{41}
 $$
 
-and this stays true as $$M\to\infty$$ because $$\beta>1$$, i.e. the trace of the Hessian is finite. If the upper bound $$\gamma_{\max}$$ of the effective learning rate is small enough, each application of the integral shrinks the maximum of its input by a fixed ratio, so Eq. (40) expands into a convergent series: the deterministic part, plus "one round of noise", plus "noise caused by noise", and so on. A closer comparison shows the later rounds are at most constant multiples of the first, so computing one round already gives the right order of magnitude. This resolves the self-feedback.
+and this stays true as $$M\to\infty$$ because $$\beta>1$$, i.e. the trace of the Hessian is finite. Before solving the inequality, we first make the kernel simple.
 
 **Step two: replace the finite kernel by a power law.** The kernel is again a superposition of exponentials, so the integral of Section 4 applies directly. There the weights were $$a_i\asymp i^{-1-s\beta}$$; here they are $$\lambda_i^2\asymp i^{-2\beta}$$, which amounts to replacing $$s$$ by $$2-1/\beta$$. So the infinite-dimensional kernel is
 
 $$
-K_\infty(u)\asymp(1+u)^{-(2-1/\beta)} .
+K_\infty(u)\asymp K(u):=(1+u)^{-(2-1/\beta)} .
 \tag{42}
 $$
 
-The finite kernel never exceeds the infinite one; the two are of the same order for $$u\lesssim M^\beta$$, after which the finite kernel decays exponentially. For time gaps beyond $$M^\beta$$, the infinite kernel contributes only $$\int_{M^\beta}^\infty K_\infty\asymp M^{1-\beta}$$. In the "hard regime" $$s\le1-1/\beta$$ this is at most the truncation loss $$M^{-s\beta}$$ and is absorbed by it, so we may use the infinite kernel throughout the integral.
+The finite kernel never exceeds the infinite one; the two are of the same order for $$u\lesssim M^\beta$$, after which the finite kernel decays exponentially. For time gaps beyond $$M^\beta$$, the infinite kernel contributes only $$\int_{M^\beta}^\infty K_\infty\asymp M^{1-\beta}$$. In the "hard regime" $$s\le1-1/\beta$$ this is at most the truncation loss $$M^{-s\beta}$$ and is absorbed by it, so we may use $$K$$ throughout the integral.
 
-**Conclusion.** Put $$E_M(r)\asymp M^{-s\beta}+(1+r)^{-s}$$ from Section 4 and Eq. (42) into Eq. (40). This gives the form of Theorem 4.2 in the paper for the top retained directions in the hard regime:
+**Step three: solve the inequality by iteration.** Write $$b=E_M+\sigma^2$$ for the deterministic loss plus label variance, and define the integral operator
+
+$$
+(\mathcal T f)(t)=\int_0^tK(t-r)\,\gamma(r)\,f(r)\,dr .
+\tag{43}
+$$
+
+Since $$K_M\le K_\infty\le c\,K$$ for a constant $$c$$, the upper bound of Eq. (40) reads $$N\le2c\,\mathcal T(b+N)$$. The factor $$2c$$ only rescales the learning rate, so I absorb it into $$\gamma$$ and write $$N\le\mathcal T(b+N)$$. Two simple properties of $$\mathcal T$$ do all the work: it is linear, and it preserves order ($$f\le g$$ pointwise implies $$\mathcal Tf\le\mathcal Tg$$, because $$K\ge0$$ and $$\gamma\ge0$$). Substituting the inequality into its own right side $$n$$ times:
+
+$$
+N\le\mathcal Tb+\mathcal TN
+\le\mathcal Tb+\mathcal T^2b+\mathcal T^2N
+\le\cdots\le
+\underbrace{\sum_{k=1}^n\mathcal T^kb}_{\text{rounds of noise}}+\underbrace{\mathcal T^nN}_{\text{remainder}} .
+\tag{44}
+$$
+
+$$\mathcal Tb$$ is one round of noise, $$\mathcal T^2b$$ is noise caused by that noise, and so on. Two constants control the two parts. Let $$\gamma_{\max}=\sup_r\gamma(r)$$.
+
+*The remainder, controlled by $$\rho$$.* Fix a horizon $$T$$ and let $$\lVert f\rVert_\infty$$ be the maximum of $$\lvert f\rvert$$ on $$[0,T]$$. Because $$\mathcal Tf$$ at time $$t\le T$$ only uses $$f$$ on $$[0,t]$$, this norm is consistent under iteration. Pull $$\gamma$$ and $$f$$ out at their maxima:
+
+$$
+\lvert(\mathcal Tf)(t)\rvert\le\gamma_{\max}\lVert f\rVert_\infty\int_0^tK(u)\,du
+\le\rho\,\lVert f\rVert_\infty,
+\qquad
+\rho:=\gamma_{\max}\lVert K\rVert_1=\gamma_{\max}\frac{\beta}{\beta-1}.
+\tag{45}
+$$
+
+This is where the finite mass of Eq. (41) enters. The solution of the ODE is continuous on the closed interval $$[0,T]$$, so $$\lVert N\rVert_\infty<\infty$$, and $$\lVert\mathcal T^nN\rVert_\infty\le\rho^n\lVert N\rVert_\infty\to0$$ once $$\rho<1$$.
+
+*Each round, controlled by $$q$$.* The bound of Eq. (45) gives each round a factor $$\rho$$ in the maximum, but we want a pointwise statement: $$\mathcal T^2b$$ should have the same shape in $$t$$ as $$\mathcal Tb$$. Write out $$\mathcal T^2b$$ as a double integral. All terms are nonnegative, so we can swap the order of integration; bound the inner $$\gamma(r)\le\gamma_{\max}$$, and the inner integral becomes a convolution of the kernel with itself:
+
+$$
+\begin{aligned}
+(\mathcal T^2b)(t)
+&=\int_0^t\gamma(r')b(r')\Bigl[\int_{r'}^tK(t-r)\gamma(r)K(r-r')\,dr\Bigr]dr'\\
+&\le\gamma_{\max}\int_0^t(K*K)(t-r')\,\gamma(r')\,b(r')\,dr',
+\qquad
+(K*K)(u)=\int_0^uK(u-v)K(v)\,dv .
+\end{aligned}
+\tag{46}
+$$
+
+Now compare $$K*K$$ with $$K$$. Split the convolution at $$u/2$$. On $$[0,u/2]$$ we have $$u-v\ge u/2$$, so $$K(u-v)\le K(u/2)$$ since $$K$$ decreases, and the remaining $$\int K(v)\,dv\le\lVert K\rVert_1$$; the half $$[u/2,u]$$ is symmetric. Finally $$K(u/2)=(1+u/2)^{-(2-1/\beta)}\le2^{2-1/\beta}K(u)$$. Together:
+
+$$
+(K*K)(u)\le2K(u/2)\lVert K\rVert_1\le C_K\,K(u),
+\qquad
+C_K:=2^{3-1/\beta}\lVert K\rVert_1 .
+\tag{47}
+$$
+
+Putting Eq. (47) into Eq. (46) gives $$\mathcal T^2b\le q\,\mathcal Tb$$ with $$q:=\gamma_{\max}C_K$$. Induction finishes it: if $$\mathcal T^kb\le q^{k-1}\mathcal Tb$$, apply the order-preserving $$\mathcal T$$ to both sides, $$\mathcal T^{k+1}b\le q^{k-1}\mathcal T^2b\le q^k\mathcal Tb$$. So
+
+$$
+\mathcal T^kb\le q^{k-1}\,\mathcal Tb\qquad(k\ge1).
+\tag{48}
+$$
+
+Eq. (47) is the step where the power law matters. A single exponential would fail it: $$K(u/2)/K(u)=e^{\lambda u}$$ is unbounded, and $$e^{-\lambda u}$$ convolved with itself is $$u\,e^{-\lambda u}$$, which is not a constant multiple of $$e^{-\lambda u}$$. That is why we iterate with the power-law majorant $$K$$ rather than with $$K_M$$. For a power law, "noise caused by noise" is forgotten with the same profile as the noise itself, only scaled by $$q$$.
+
+*Combine.* Note that $$q=2^{3-1/\beta}\rho\ge\rho$$. If $$\gamma_{\max}\le1/(2C_K)$$, then $$\rho\le q\le\tfrac12$$. Let $$n\to\infty$$ in Eq. (44); the remainder vanishes, the rounds form a geometric series, and the lower bound of Eq. (40) is already one round:
+
+$$
+\tfrac12\mathcal T_Mb\;\le\;N\;\le\;\sum_{k=1}^\infty q^{k-1}\,\mathcal Tb=\frac{\mathcal Tb}{1-q}\le2\,\mathcal Tb .
+\tag{49}
+$$
+
+Here $$\mathcal T_M$$ is the same operator with kernel $$K_M$$, and by Step two $$\mathcal T_Mb$$ and $$\mathcal Tb$$ differ only by constants plus a part absorbed into the truncation loss. So $$N\asymp\mathcal Tb$$, that is, $$\bar E\asymp E_M+\mathcal T(E_M+\sigma^2)$$: computing one round of noise already gives the right order of magnitude. The bound does not depend on the horizon $$T$$, so it holds for all $$t$$. This resolves the self-feedback. The price is the small-rate condition $$\gamma_{\max}\le1/(2C_K)$$.
+
+**Conclusion.** Put $$E_M(r)\asymp M^{-s\beta}+(1+r)^{-s}$$ from Section 4 into $$b$$. The constant part gives $$\mathcal T(M^{-s\beta})\le\rho M^{-s\beta}$$ by Eq. (45), so it merges into the truncation term. What remains is the form of Theorem 4.2 in the paper for the top retained directions in the hard regime:
 
 $$
 \boxed{\;
@@ -528,7 +603,7 @@ $$
 +\int_0^t
 \frac{\gamma(r)\bigl[(1+r)^{-s}+\sigma^2\bigr]}
      {(1+t-r)^{2-1/\beta}}\,dr\;}
-\tag{43}
+\tag{50}
 $$
 
 This is the Functional Scaling Law. Reading it term by term:
@@ -543,13 +618,19 @@ It is called a functional law because the loss is no longer just a function of $
 
 ## 10. What the integral says about the schedule
 
-Take a constant effective rate $$\gamma$$ and label-noise variance $$\sigma^2>0$$. The label-noise part alone contributes to the integral in Eq. (43)
+### Signal and noise: two clocks
+
+Eq. (50) reads training through two quantities. The signal terms only see the intrinsic time $$t=\sum_k\eta_k$$: how far gradient flow has gone. The noise term sees the effective rate $$\gamma=\eta/B$$: how much noise each unit of intrinsic time injects. A larger learning rate advances the first clock faster, but also raises the second.
+
+### The optimal learning rate
+
+Take a constant effective rate $$\gamma$$ and label-noise variance $$\sigma^2>0$$. The label-noise part alone contributes to the integral in Eq. (50)
 
 $$
 \gamma\sigma^2\int_0^t (1+u)^{-(2-1/\beta)}\,du
 \;\xrightarrow{t\to\infty}\;
 \gamma\sigma^2\,\frac{\beta}{\beta-1}.
-\tag{44}
+\tag{51}
 $$
 
 So label noise leaves a loss plateau of order $$\gamma\sigma^2$$. If we use $$D$$ fresh samples in total, with $$B$$ samples per step and $$\eta=\gamma B$$ of intrinsic time per step, then $$t=\gamma D$$. When the model is large enough and label noise dominates the stochastic term, we balance the deterministic term against the plateau:
@@ -559,10 +640,41 @@ $$
 \quad\Longrightarrow\quad
 \gamma\asymp D^{-s/(1+s)},\qquad
 \bar E\asymp D^{-s/(1+s)} .
-\tag{45}
+\tag{52}
 $$
 
-I treat the positive $$\sigma^2$$ as fixed. A larger rate lets us travel further in intrinsic time, but it keeps injecting more noise at the end. A decaying schedule can slow that injection while the earlier noise fades. This is why we keep the full integral: the cumulative step size tells us how far gradient flow has gone, and the history of the effective rate tells us how much noise survives.
+I treat the positive $$\sigma^2$$ as fixed. Below the optimum the signal is not learned in time; above it the noise plateau rises. More data moves the optimum to a smaller effective rate, because the run is long enough that the plateau, not the unlearned signal, becomes the bottleneck.
+
+### Batch size
+
+The batch size enters Eq. (50) only through $$\gamma=\eta/B$$. With a fixed sample budget $$D$$, the signal clock is $$t=\gamma D$$ and the noise strength is $$\gamma$$, so the whole loss curve, measured in samples, depends on $$(\gamma,D)$$ and not on $$B$$ separately. Doubling $$B$$ halves the noise of each step; doubling $$\eta$$ with it keeps $$\gamma$$, and therefore both the signal clock and the noise term, unchanged, while using half as many steps. This is the linear scaling rule $$\eta\propto B$$ as it appears in this model, and Eq. (52) becomes $$\eta_{\rm opt}\asymp B\,D^{-s/(1+s)}$$.
+
+The invariance is only as wide as the continuous model. Section 7 dropped the finite-step drift correction and asked for $$\eta_{\max}\lambda_1\ll1$$, and Section 2 dropped $$T_2,T_3,\ldots$$. Scaling $$\eta=\gamma B$$ up with $$B$$ eventually breaks those conditions, so the rule holds over a wide range of batch sizes but not indefinitely.
+
+### Decaying the rate
+
+A larger rate lets us travel further in intrinsic time, but it keeps injecting more noise at the end. A decaying schedule can slow that injection while the earlier noise fades. This is why we keep the full integral: the cumulative step size tells us how far gradient flow has gone, and the history of the effective rate tells us how much noise survives. A warmup–stable–decay (WSD) schedule uses the two clocks in turn: the stable phase advances $$t$$ at a high rate, and the decay phase lets the accumulated noise fade before the end.
+
+### Discretization: predicting a whole loss curve
+
+For real training, Li et al. keep the structure of Eq. (50) but give each term free constants. With fixed $$M$$ and $$B$$, and the noise strength approximated by a constant, the loss at step $$k$$ is
+
+$$
+L_k=L_0+\frac{A_1}{(B_1+T_k)^{a_1}}+A_2\sum_{i=1}^{k}\frac{\eta_i^{2}}{(B_2+T_k-T_i)^{a_2}},
+\qquad T_k=\sum_{i\le k}\eta_i .
+\tag{53}
+$$
+
+$$L_0$$ collects the floor (label loss and truncation), the second term is the unlearned signal with $$a_1$$ in the role of $$s$$, and the sum is the noise integral cut into steps. Both $$\eta_i^2$$ and $$T_k-T_i$$ come straight from the recursion of Eq. (23): step $$i$$ injects $$\eta_i^2q$$, and every later step multiplies it by $$(1-\eta_j\lambda)^2\approx e^{-2\lambda\eta_j}$$, a total decay of $$e^{-2\lambda(T_k-T_i)}$$; summing over directions gives the kernel, with $$a_2$$ in the role of $$2-1/\beta$$ and $$1/B$$ absorbed into $$A_2$$. So discretizing only undoes the continuous approximation of Section 7. The only input is the learning-rate log $$\{\eta_i\}$$: change the schedule, and the same seven constants give a new curve.
+
+Li et al. fit these constants on one run with the 8-1-1 schedule (constant, then divided by $$\sqrt{10}$$ at 80% and again at 90% of training). The two drops are what separate the floor from the noise plateau, which a constant phase alone cannot do. They then freeze the constants and predict the cosine and WSD runs from their schedules alone:
+
+<figure>
+  <img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/fsl-fig2a.png' | relative_url }}" alt="Two panels of language-model loss against training step for 400M and 1B LLaMA models trained on 20B tokens, under the 8-1-1, cosine, and WSD schedules. Faint curves are measured losses; solid curves are FSL predictions after fitting only the 8-1-1 run. The predictions follow the measured cosine and WSD curves, including the sharp drop when WSD starts decaying." width="1314" height="690" loading="lazy">
+  <figcaption><strong>Figure 2.</strong> Fit on 8-1-1, extrapolate to cosine and WSD. Faint: measured loss; solid: the fitted law, Eq. (53), with constants from the 8-1-1 run only. Reproduced from <a href="https://arxiv.org/abs/2509.19189">Li et al.</a>, Figure 2a.</figcaption>
+</figure>
+
+The predicted curves follow both unseen schedules, including the bend where WSD starts to decay. With the constants fixed, the law can also be used in the other direction: search for the schedule whose predicted final loss is lowest, then train with it. In the paper, that optimized schedule ends below the cosine and WSD baselines on the same budget.
 
 ## 11. In Retrospect
 

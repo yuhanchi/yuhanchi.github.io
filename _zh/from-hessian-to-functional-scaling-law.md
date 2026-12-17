@@ -21,7 +21,7 @@ preview_alt: "Functional Scaling Law 上方的三幅小图：(1) Hessian 特征�
 
 <figure class="figure-wide">
   <a href="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.svg' | relative_url }}" title="打开矢量图"><img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png' | relative_url }}" alt="Functional Scaling Law 上方的三幅小图：(1) Hessian 特征值按幂律衰减，前 M 个方向被训练，其余停在初值；(2) 各方向的指数衰减叠加成幂律学习曲线；(3) 常数与衰减学习率下的期望损失，高出无噪声 GD 的部分标为残留噪声。每幅图与下方公式中对应的项同色。" width="2160" height="1116" loading="lazy"></a>
-  <figcaption><strong>图 1.</strong> 用一张图概括本文的路线。(1) 有限模型只学 Hessian 的前 \(M\) 个方向，没被训练的尾部留下容量下限 \(M^{-s\beta}\)（第 3–4 节）。(2) 每个方向指数衰减，幂律谱让它们的和变成幂律 \((1+t)^{-s}\)（第 4 节）。(3) 在 SGD 下，时刻 \(r\) 注入的噪声经遗忘核逐渐消退，所以 \(t\) 时刻的损失取决于整个学习率调度 \(\gamma(\cdot)\)：末段衰减 \(\gamma\) 能去掉常数学习率一直保留的噪声（第 5–10 节）。式 (43) 的每一项与对应小图同色。曲线是示意图，取 \(\beta=2\)、\(s=1/2\)；第 3 幅图是对式 (43) 后两项的数值计算。</figcaption>
+  <figcaption><strong>图 1.</strong> 用一张图概括本文的路线。(1) 有限模型只学 Hessian 的前 \(M\) 个方向，没被训练的尾部留下容量下限 \(M^{-s\beta}\)（第 3–4 节）。(2) 每个方向指数衰减，幂律谱让它们的和变成幂律 \((1+t)^{-s}\)（第 4 节）。(3) 在 SGD 下，时刻 \(r\) 注入的噪声经遗忘核逐渐消退，所以 \(t\) 时刻的损失取决于整个学习率调度 \(\gamma(\cdot)\)：末段衰减 \(\gamma\) 能去掉常数学习率一直保留的噪声（第 5–10 节）。式 (50) 的每一项与对应小图同色。曲线是示意图，取 \(\beta=2\)、\(s=1/2\)；第 3 幅图是对式 (50) 后两项的数值计算。</figcaption>
 </figure>
 
 ### 符号表
@@ -39,7 +39,9 @@ GD 指梯度下降，SGD 指随机梯度下降，ODE 指常微分方程。这张
 | $$\phi,y,\hat y,\epsilon,\sigma^2,\epsilon_M,b_i$$ | 特征向量、标签、预测值、标签噪声及其方差、标签噪声与被截掉的特征合成的残差，以及残差中与第 $$i$$ 个特征独立的部分。 |
 | $$\phi_M,x_M,\bar g_k,B_k,\gamma$$ | 保留的特征、保留的偏差坐标、第 $$k$$ 步的批平均梯度、批大小，以及有效学习率 $$\gamma=\eta/B$$。 |
 | $$S_i,r,u,K_M$$ | 二阶矩 ODE 的噪声注入项、噪声注入的时刻、注入后经过的时间，以及遗忘核。 |
-| $$\gamma_{\max},D,\mathcal T_M,b,c,\Gamma$$ | 有效学习率的上界、训练用到的新样本总数、以 $$K_M$$ 为核的积分算子、确定性损失加标签噪声方差、幂律估计里的正常数与 Gamma 函数。 |
+| $$\gamma_{\max},D,\mathcal T,\mathcal T_M,b,c,\Gamma$$ | 有效学习率的上界、训练用到的新样本总数、分别以幂律核 $$K$$ 和 $$K_M$$ 为核的积分算子、确定性损失加标签噪声方差、幂律估计里的正常数与 Gamma 函数。 |
+| $$N,\rho,q,C_K$$ | 噪声造成的损失 $$N=\bar E-E_M$$、余项的压缩常数、相邻两轮噪声之比，以及 $$K$$ 的自卷积常数（第 9 节）。不要与第 4 节的积分变量 $$\rho,q$$ 或噪声均方 $$q_{i,k}$$ 混淆。 |
+| $$L_k,T_k,L_0,A_j,B_j,a_j$$ | 第 $$k$$ 步后的拟合损失、第 $$k$$ 步后的内禀时间，以及离散化公式里的常数（第 10 节）。 |
 
 ## 1. 从泰勒展开得到二次型
 
@@ -489,39 +491,112 @@ $$
 
 这两点的数学比较难，要用到不等式夹逼和积分方程的级数展开。下面基本是借助 AI 完成的，下面只讲思路和结论，完整的证明见 Li 等人的定理 4.2。
 
-**第一步：把自反馈变成一个积分方程。** 每个方向的损失不超过总超额损失，$$0\le\lambda_iv_i\le2\bar E$$，代进式 (33)，$$S_i$$ 就被夹在 $$\gamma\lambda_i(2\bar E+\sigma^2)$$ 和 $$\gamma\lambda_i(4\bar E+\sigma^2)$$ 之间。两侧都是 $$\lambda_i$$ 乘以一个与方向无关的因子，所以可以把对 $$i$$ 的求和单独拿出来，定义遗忘核（$$u$$ 是噪声注入之后经过的时间）：
+**第一步：把自反馈变成一个积分不等式。** 记 $$N=\bar E-E_M$$ 为噪声造成的那部分损失，由式 (38)，它就是噪声积分。每个方向的损失不超过总超额损失，$$0\le\lambda_iv_i\le2\bar E$$，代进式 (33)，$$S_i$$ 就被夹在 $$\gamma\lambda_i(2\bar E+\sigma^2)$$ 和 $$\gamma\lambda_i(4\bar E+\sigma^2)$$ 之间。两侧都是 $$\lambda_i$$ 乘以一个与方向无关的因子，所以可以把对 $$i$$ 的求和单独拿出来，定义遗忘核（$$u$$ 是噪声注入之后经过的时间）：
 
 $$
 K_M(u)=\sum_{i\le M}\lambda_i^2e^{-2\lambda_i u}.
 \tag{39}
 $$
 
-核里的第一个 $$\lambda_i$$ 来自注入这个方向的梯度噪声，第二个来自把参数误差的平方换算成损失，指数因子则是这份噪声过了时间 $$u$$ 还剩下的比例。于是在忽略常数倍的意义下，式 (38) 变成
+核里的第一个 $$\lambda_i$$ 来自注入这个方向的梯度噪声，第二个来自把参数误差的平方换算成损失，指数因子则是这份噪声过了时间 $$u$$ 还剩下的比例。下界用 $$2\bar E+\sigma^2\ge E_M+\sigma^2$$，上界用 $$4\bar E+\sigma^2\le4(\bar E+\sigma^2)$$，式 (38) 变成
 
 $$
-\bar E(t)\asymp E_M(t)+\int_0^tK_M(t-r)\,\gamma(r)\,\bigl[\bar E(r)+\sigma^2\bigr]\,dr .
+\tfrac12\int_0^tK_M(t-r)\,\gamma(r)\bigl[E_M(r)+\sigma^2\bigr]dr
+\;\le\;N(t)\;\le\;
+2\int_0^tK_M(t-r)\,\gamma(r)\bigl[\bar E(r)+\sigma^2\bigr]dr .
 \tag{40}
 $$
 
-积分只涉及过去的时刻，这是一个 Volterra 型的积分方程：$$\bar E$$ 自己出现在积分里。关键的一点是，核的总质量有限：
+上界只涉及过去的时刻，而且含有 $$\bar E=E_M+N$$ 自己，这是一个 Volterra 型的积分不等式。核的总质量有限：
 
 $$
 \int_0^\infty K_M(u)\,du=\sum_{i\le M}\lambda_i^2\cdot\frac1{2\lambda_i}=\tfrac12\sum_{i\le M}\lambda_i<\infty ,
 \tag{41}
 $$
 
-最后一步（对 $$M\to\infty$$ 仍成立）用到 $$\beta>1$$，即 Hessian 的迹有限。只要有效学习率的上界 $$\gamma_{\max}$$ 足够小，每做一次积分，输入的最大值就按固定比例缩小，式 (40) 可以展开成一个收敛的级数：确定性部分，加上“一轮噪声”，加上“噪声激起的噪声”，等等。更仔细地比较可以发现，后面各轮噪声至多是第一轮噪声的常数倍，所以只算第一轮就已经给出了正确的量级。自反馈的问题就这样被化解了。
+最后一步（对 $$M\to\infty$$ 仍成立）用到 $$\beta>1$$，即 Hessian 的迹有限。解这个不等式之前，先把核化简。
 
 **第二步：把有限核换成幂律。** 遗忘核也是一组指数的叠加，可以照搬第 4 节的积分。那里的权重是 $$a_i\asymp i^{-1-s\beta}$$，这里是 $$\lambda_i^2\asymp i^{-2\beta}$$，相当于把 $$s$$ 换成 $$2-1/\beta$$。于是无限维的核是
 
 $$
-K_\infty(u)\asymp(1+u)^{-(2-1/\beta)} .
+K_\infty(u)\asymp K(u):=(1+u)^{-(2-1/\beta)} .
 \tag{42}
 $$
 
-有限核不超过无限核；在 $$u\lesssim M^\beta$$ 内两者同阶，之后有限核转为指数衰减。时间间隔超过 $$M^\beta$$ 的那部分尾巴，无限核只贡献 $$\int_{M^\beta}^\infty K_\infty\asymp M^{1-\beta}$$。在“困难区间” $$s\le1-1/\beta$$ 内，这个量不超过截断损失 $$M^{-s\beta}$$，被它吸收，所以可以在整个积分里直接用无限核。
+有限核不超过无限核；在 $$u\lesssim M^\beta$$ 内两者同阶，之后有限核转为指数衰减。时间间隔超过 $$M^\beta$$ 的那部分尾巴，无限核只贡献 $$\int_{M^\beta}^\infty K_\infty\asymp M^{1-\beta}$$。在“困难区间” $$s\le1-1/\beta$$ 内，这个量不超过截断损失 $$M^{-s\beta}$$，被它吸收，所以可以在整个积分里直接用 $$K$$。
 
-**结论。** 把第 4 节的 $$E_M(r)\asymp M^{-s\beta}+(1+r)^{-s}$$ 和式 (42) 代进式 (40)，得到论文定理 4.2 在保留前若干个特征方向、且处在困难区间时的形式：
+**第三步：迭代求解这个不等式。** 记 $$b=E_M+\sigma^2$$ 为确定性损失加标签噪声方差，定义积分算子
+
+$$
+(\mathcal T f)(t)=\int_0^tK(t-r)\,\gamma(r)\,f(r)\,dr .
+\tag{43}
+$$
+
+因为 $$K_M\le K_\infty\le c\,K$$（$$c$$ 是常数），式 (40) 的上界就是 $$N\le2c\,\mathcal T(b+N)$$。因子 $$2c$$ 只是把学习率放缩了常数倍，为了公式简洁，把它并进 $$\gamma$$，写成 $$N\le\mathcal T(b+N)$$。$$\mathcal T$$ 的两条简单性质撑起了整个论证：它是线性的；它保序（逐点 $$f\le g$$ 推出 $$\mathcal Tf\le\mathcal Tg$$，因为 $$K\ge0$$、$$\gamma\ge0$$）。把不等式代回自己的右边 $$n$$ 次：
+
+$$
+N\le\mathcal Tb+\mathcal TN
+\le\mathcal Tb+\mathcal T^2b+\mathcal T^2N
+\le\cdots\le
+\underbrace{\sum_{k=1}^n\mathcal T^kb}_{\text{逐轮噪声}}+\underbrace{\mathcal T^nN}_{\text{余项}} .
+\tag{44}
+$$
+
+$$\mathcal Tb$$ 是一轮噪声，$$\mathcal T^2b$$ 是这轮噪声激起的噪声，依此类推。两个常数分别控制这两部分。记 $$\gamma_{\max}=\sup_r\gamma(r)$$。
+
+*余项，由 $$\rho$$ 控制。* 固定一个时间范围 $$T$$，记 $$\lVert f\rVert_\infty$$ 为 $$\lvert f\rvert$$ 在 $$[0,T]$$ 上的最大值。$$\mathcal Tf$$ 在 $$t\le T$$ 处只用到 $$f$$ 在 $$[0,t]$$ 上的值，所以迭代时这个范数前后一致。把 $$\gamma$$ 和 $$f$$ 按最大值提出来：
+
+$$
+\lvert(\mathcal Tf)(t)\rvert\le\gamma_{\max}\lVert f\rVert_\infty\int_0^tK(u)\,du
+\le\rho\,\lVert f\rVert_\infty,
+\qquad
+\rho:=\gamma_{\max}\lVert K\rVert_1=\gamma_{\max}\frac{\beta}{\beta-1}.
+\tag{45}
+$$
+
+式 (41) 的有限质量就是在这里用上的。ODE 的解在闭区间 $$[0,T]$$ 上连续，所以 $$\lVert N\rVert_\infty<\infty$$；只要 $$\rho<1$$，就有 $$\lVert\mathcal T^nN\rVert_\infty\le\rho^n\lVert N\rVert_\infty\to0$$。
+
+*每一轮，由 $$q$$ 控制。* 式 (45) 只说明每一轮的最大值缩小 $$\rho$$ 倍，可我们要的是逐点的结论：$$\mathcal T^2b$$ 随 $$t$$ 的形状应当和 $$\mathcal Tb$$ 一样。把 $$\mathcal T^2b$$ 写成二重积分。所有项都非负，可以交换积分次序；把里层的 $$\gamma(r)$$ 放大成 $$\gamma_{\max}$$，里层积分就成了核与自身的卷积：
+
+$$
+\begin{aligned}
+(\mathcal T^2b)(t)
+&=\int_0^t\gamma(r')b(r')\Bigl[\int_{r'}^tK(t-r)\gamma(r)K(r-r')\,dr\Bigr]dr'\\
+&\le\gamma_{\max}\int_0^t(K*K)(t-r')\,\gamma(r')\,b(r')\,dr',
+\qquad
+(K*K)(u)=\int_0^uK(u-v)K(v)\,dv .
+\end{aligned}
+\tag{46}
+$$
+
+接下来比较 $$K*K$$ 和 $$K$$。把卷积在 $$u/2$$ 处对半分。在 $$[0,u/2]$$ 上 $$u-v\ge u/2$$，$$K$$ 递减，所以 $$K(u-v)\le K(u/2)$$，剩下的 $$\int K(v)\,dv\le\lVert K\rVert_1$$；$$[u/2,u]$$ 那一半对称。最后 $$K(u/2)=(1+u/2)^{-(2-1/\beta)}\le2^{2-1/\beta}K(u)$$。合起来：
+
+$$
+(K*K)(u)\le2K(u/2)\lVert K\rVert_1\le C_K\,K(u),
+\qquad
+C_K:=2^{3-1/\beta}\lVert K\rVert_1 .
+\tag{47}
+$$
+
+把式 (47) 代进式 (46)，得到 $$\mathcal T^2b\le q\,\mathcal Tb$$，其中 $$q:=\gamma_{\max}C_K$$。再用归纳法：若 $$\mathcal T^kb\le q^{k-1}\mathcal Tb$$，两边同时作用保序的 $$\mathcal T$$，得到 $$\mathcal T^{k+1}b\le q^{k-1}\mathcal T^2b\le q^k\mathcal Tb$$。所以
+
+$$
+\mathcal T^kb\le q^{k-1}\,\mathcal Tb\qquad(k\ge1).
+\tag{48}
+$$
+
+式 (47) 是幂律真正起作用的地方。单个指数做不到这一点：$$K(u/2)/K(u)=e^{\lambda u}$$ 无界，$$e^{-\lambda u}$$ 与自身卷积得到 $$u\,e^{-\lambda u}$$，不是 $$e^{-\lambda u}$$ 的常数倍。这就是为什么迭代时用幂律上界 $$K$$，而不直接用 $$K_M$$。对幂律核来说，“噪声激起的噪声”按和噪声本身相同的形状被遗忘，只是多乘了一个 $$q$$。
+
+*合起来。* 注意 $$q=2^{3-1/\beta}\rho\ge\rho$$。若 $$\gamma_{\max}\le1/(2C_K)$$，则 $$\rho\le q\le\tfrac12$$。在式 (44) 中令 $$n\to\infty$$：余项消失，逐轮噪声构成几何级数；而式 (40) 的下界本身就是一轮噪声：
+
+$$
+\tfrac12\mathcal T_Mb\;\le\;N\;\le\;\sum_{k=1}^\infty q^{k-1}\,\mathcal Tb=\frac{\mathcal Tb}{1-q}\le2\,\mathcal Tb .
+\tag{49}
+$$
+
+这里 $$\mathcal T_M$$ 是把核换成 $$K_M$$ 的同一个算子；由第二步，$$\mathcal T_Mb$$ 和 $$\mathcal Tb$$ 只差常数倍，外加一部分被截断损失吸收的量。所以 $$N\asymp\mathcal Tb$$，即 $$\bar E\asymp E_M+\mathcal T(E_M+\sigma^2)$$：只算第一轮噪声就已经给出了正确的量级。这个界与时间范围 $$T$$ 无关，所以对所有 $$t$$ 成立。自反馈的问题就这样被化解了，代价是学习率足够小的条件 $$\gamma_{\max}\le1/(2C_K)$$。
+
+**结论。** 把第 4 节的 $$E_M(r)\asymp M^{-s\beta}+(1+r)^{-s}$$ 代进 $$b$$。其中的常数部分由式 (45) 给出 $$\mathcal T(M^{-s\beta})\le\rho M^{-s\beta}$$，并入截断项。剩下的就是论文定理 4.2 在保留前若干个特征方向、且处在困难区间时的形式：
 
 $$
 \boxed{\;
@@ -529,7 +604,7 @@ $$
 +\int_0^t
 \frac{\gamma(r)\bigl[(1+r)^{-s}+\sigma^2\bigr]}
      {(1+t-r)^{2-1/\beta}}\,dr\;}
-\tag{43}
+\tag{50}
 $$
 
 这就是 Functional Scaling Law。把它拆开看：
@@ -544,13 +619,19 @@ $$
 
 ## 10. 学习率调度在积分里起什么作用
 
-先看有效学习率 $$\gamma$$ 恒定、标签噪声方差 $$\sigma^2>0$$ 的情况。只看标签噪声这一项，它对式 (43) 积分的贡献是
+### 信号与噪声：两只钟
+
+式 (50) 通过两个量来看训练。信号项只看内禀时间 $$t=\sum_k\eta_k$$：梯度流走了多远。噪声项看有效学习率 $$\gamma=\eta/B$$：每走一单位内禀时间注入多少噪声。学习率大，第一只钟走得快，第二只钟也跟着变大。
+
+### 最优学习率
+
+先看有效学习率 $$\gamma$$ 恒定、标签噪声方差 $$\sigma^2>0$$ 的情况。只看标签噪声这一项，它对式 (50) 积分的贡献是
 
 $$
 \gamma\sigma^2\int_0^t (1+u)^{-(2-1/\beta)}\,du
 \;\xrightarrow{t\to\infty}\;
 \gamma\sigma^2\,\frac{\beta}{\beta-1}.
-\tag{44}
+\tag{51}
 $$
 
 于是标签噪声会留下量级为 $$\gamma\sigma^2$$ 的损失平台。若总共用掉 $$D$$ 个新样本，每步用 $$B$$ 个样本、走 $$\eta=\gamma B$$ 的内禀时间，所以 $$t=\gamma D$$。当模型足够大、随机项以标签噪声为主时，平衡确定性项和平台：
@@ -560,11 +641,41 @@ $$
 \quad\Longrightarrow\quad
 \gamma\asymp D^{-s/(1+s)},\qquad
 \bar E\asymp D^{-s/(1+s)} .
-\tag{45}
+\tag{52}
 $$
 
-这里把正的 $$\sigma^2$$ 视为固定。学习率大一些，内禀时间就走得更远，但训练快结束时仍在注入更多噪声。让学习率下降，可以减弱后期的注入，让早先的噪声继续消退。这就是为什么要保留整个积分：累计步长告诉我们梯度流走了多远，有效学习率的历史告诉我们还有多少噪声留了下来。
+这里把正的 $$\sigma^2$$ 视为固定。低于最优值，信号来不及学完；高于最优值，噪声平台升高。数据越多，最优的有效学习率越小，因为训练足够长之后，瓶颈从没学完的信号变成了噪声平台。
 
+### 批大小
+
+批大小只通过 $$\gamma=\eta/B$$ 进入式 (50)。固定样本总数 $$D$$ 时，信号的钟是 $$t=\gamma D$$，噪声强度是 $$\gamma$$，所以按样本数计的整条损失曲线只依赖 $$(\gamma,D)$$，不单独依赖 $$B$$。$$B$$ 翻倍，每步的噪声减半；同时把 $$\eta$$ 翻倍，$$\gamma$$ 不变，信号的钟和噪声项也都不变，而步数只要一半。这就是线性缩放规则 $$\eta\propto B$$ 在这个模型里的样子，式 (52) 也相应变成 $$\eta_{\rm opt}\asymp B\,D^{-s/(1+s)}$$。
+
+这种不变性的适用范围，取决于连续模型的适用范围。第 7 节去掉了有限步长的漂移修正，要求 $$\eta_{\max}\lambda_1\ll1$$；第 2 节去掉了 $$T_2,T_3,\ldots$$。随 $$B$$ 一起放大 $$\eta=\gamma B$$，迟早会破坏这些条件，所以这条规则在很大一段批大小范围内成立，但不能无限推下去。
+
+### 让学习率下降
+
+学习率大一些，内禀时间就走得更远，但训练快结束时仍在注入更多噪声。让学习率下降，可以减弱后期的注入，让早先的噪声继续消退。这就是为什么要保留整个积分：累计步长告诉我们梯度流走了多远，有效学习率的历史告诉我们还有多少噪声留了下来。WSD（预热—稳定—衰减）调度轮流利用这两只钟：稳定段用高学习率推进 $$t$$，衰减段让积累的噪声在结束前消退。
+
+### 离散化：预测整条损失曲线
+
+用到真实训练上时，Li 等保留式 (50) 的结构，给每一项配上可拟合的常数。固定 $$M$$ 和 $$B$$，并把噪声强度近似为常数，第 $$k$$ 步的损失是
+
+$$
+L_k=L_0+\frac{A_1}{(B_1+T_k)^{a_1}}+A_2\sum_{i=1}^{k}\frac{\eta_i^{2}}{(B_2+T_k-T_i)^{a_2}},
+\qquad T_k=\sum_{i\le k}\eta_i .
+\tag{53}
+$$
+
+$$L_0$$ 汇总了底座（标签损失与截断损失）；第二项是没学完的信号，$$a_1$$ 扮演 $$s$$ 的角色；求和项是按步切开的噪声积分。$$\eta_i^2$$ 和 $$T_k-T_i$$ 都直接来自式 (23) 的递推：第 $$i$$ 步注入 $$\eta_i^2q$$，之后每一步乘上 $$(1-\eta_j\lambda)^2\approx e^{-2\lambda\eta_j}$$，累计衰减 $$e^{-2\lambda(T_k-T_i)}$$；对方向求和就得到核，$$a_2$$ 扮演 $$2-1/\beta$$ 的角色，$$1/B$$ 并进了 $$A_2$$。所以离散化只是把第 7 节的连续近似还原回去。输入只有学习率日志 $$\{\eta_i\}$$：换一条调度，同一组七个常数就给出一条新曲线。
+
+Li 等只用一条 8-1-1 调度的训练曲线拟合这些常数（先恒定，在训练进度 80% 和 90% 处各除以 $$\sqrt{10}$$）。两次下降把底座和噪声平台分开，单靠恒定段做不到这一点。然后冻结常数，只输入余弦和 WSD 的调度来预测：
+
+<figure>
+  <img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/fsl-fig2a.png' | relative_url }}" alt="400M 与 1B LLaMA 在 20B tokens 上训练的语言模型损失随训练步数变化的两幅图，分别采用 8-1-1、余弦和 WSD 调度。浅色是实测损失，深色是只拟合 8-1-1 曲线后的 FSL 预测。预测贴合实测的余弦与 WSD 曲线，包括 WSD 开始衰减时的急剧下降。" width="1314" height="690" loading="lazy">
+  <figcaption><strong>图 2.</strong> 拟合 8-1-1，外推余弦与 WSD。浅色为实测损失，深色为拟合后的式 (53)，常数只来自 8-1-1 那条曲线。图取自 <a href="https://arxiv.org/abs/2509.19189">Li 等</a>图 2a。</figcaption>
+</figure>
+
+预测曲线贴合了两条没见过的调度，包括 WSD 开始衰减时的拐点。常数固定之后，这个公式也可以反过来用：搜索预测终点损失最低的调度，再用它训练。论文中，这条优化出的调度在相同预算下，终点损失低于余弦和 WSD 基线。
 
 ## 11. In Retrospect
 
