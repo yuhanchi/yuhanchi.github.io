@@ -16,7 +16,7 @@ Here is the whole route. A Taylor expansion tells us that near a minimum the los
 
 When we switch from GD to SGD, we want the expected loss, and we are missing the variance of the gradient noise: without it, the recursion for second moments cannot close. So we pick a model that is simple enough, and consistent with the Hessian analysis (Gaussian linear regression), where this variance can be computed. The recursion closes, a linear ODE gives a continuous approximation, and its solution is an integral with a "forgetting kernel". At the end two harder mathematical problems remain, and their answer is the central formula of the paper.
 
-*A companion slide deck follows the same derivation and is available as an [HTML deck]({{ '/files/from-hessian-to-functional-scaling-law-slides/' | relative_url }}).*
+*A companion slide deck follows the same derivation and is available as an [English HTML deck]({{ '/files/from-hessian-to-functional-scaling-law-slides-en/' | relative_url }}).*
 
 <figure class="figure-wide">
   <a href="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.svg' | relative_url }}" title="Open scalable figure"><img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png' | relative_url }}" alt="Three panels above the Functional Scaling Law. (1) Hessian eigenvalues decaying as a power law, with the first M directions trained and the rest left at initialization. (2) Single-direction exponential decays that add up to a power-law learning curve. (3) Expected loss under a constant and a decayed learning-rate schedule, with the gap above noiseless GD shaded as surviving noise. Each panel is colored like its term in the law below." width="2160" height="1116" loading="lazy"></a>
@@ -531,7 +531,7 @@ $$
 \tag{43}
 $$
 
-Since $$K_M\le K_\infty\le c\,K$$ for a constant $$c$$, the upper bound of Eq. (40) reads $$N\le2c\,\mathcal T(b+N)$$. The factor $$2c$$ only rescales the learning rate, so I absorb it into $$\gamma$$ and write $$N\le\mathcal T(b+N)$$. Two simple properties of $$\mathcal T$$ do all the work: it is linear, and it preserves order ($$f\le g$$ pointwise implies $$\mathcal Tf\le\mathcal Tg$$, because $$K\ge0$$ and $$\gamma\ge0$$). Substituting the inequality into its own right side $$n$$ times:
+Since $$K_M\le K_\infty\le c\,K$$ for a constant $$c$$, the upper bound of Eq. (40) reads $$N\le2c\,\mathcal T(b+N)$$. The factor $$2c$$ only rescales the learning rate, so I absorb it into $$\gamma$$ and write $$N\le\mathcal T(b+N)$$. Two simple properties of $$\mathcal T$$ do all the work: it is linear, and it preserves order ($$f\le g$$ pointwise implies $$\mathcal Tf\le\mathcal Tg$$, because $$K\ge0$$ and $$\gamma\ge0$$). A concrete way to picture the iteration is to start with a noiseless guess, $$N^{(0)}=0$$, and update $$N^{(m+1)}=\mathcal T(b+N^{(m)})$$. The first update gives the direct noise $$\mathcal Tb$$; the second adds the noise caused by that noise, $$\mathcal T^2b$$; and each later update adds one more feedback round. For intuition, treat the upper-bound equation as an equality; the inequalities below justify this constant rescaling. Substituting this update into itself $$n$$ times gives
 
 $$
 N\le\mathcal Tb+\mathcal TN
@@ -541,7 +541,7 @@ N\le\mathcal Tb+\mathcal TN
 \tag{44}
 $$
 
-$$\mathcal Tb$$ is one round of noise, $$\mathcal T^2b$$ is noise caused by that noise, and so on. Two constants control the two parts. Let $$\gamma_{\max}=\sup_r\gamma(r)$$.
+The first term, $$\mathcal Tb$$, is the direct noise caused by the deterministic loss. The second, $$\mathcal T^2b$$, is feedback: that noise raises the loss, which injects more noise later. The key point is that these later rounds do not change the scaling law. Two constants control them: $$\rho$$ makes the unexpanded remainder vanish, while $$q$$ bounds every feedback round by a constant multiple of the first. Let $$\gamma_{\max}=\sup_r\gamma(r)$$.
 
 *The remainder, controlled by $$\rho$$.* Fix a horizon $$T$$ and let $$\lVert f\rVert_\infty$$ be the maximum of $$\lvert f\rvert$$ on $$[0,T]$$. Because $$\mathcal Tf$$ at time $$t\le T$$ only uses $$f$$ on $$[0,t]$$, this norm is consistent under iteration. Pull $$\gamma$$ and $$f$$ out at their maxima:
 

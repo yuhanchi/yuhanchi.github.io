@@ -89,6 +89,17 @@ experience:
     detail: Studied robot hardware interfaces and explored dexterous-hand grasping in simulation.
 
 projects:
+  - title: From a Quadratic Hessian to a Functional Scaling Law
+    url: /writing/from-hessian-to-functional-scaling-law/
+    meta: Mathematical lecture notes · 57-slide English HTML deck
+    summary: >-
+      A step-by-step derivation from a local quadratic Hessian to power laws
+      in model size and training time, then to the Functional Scaling Law for
+      SGD noise and learning-rate schedules.
+    links:
+      - { name: "Slides (English HTML)", url: "/files/from-hessian-to-functional-scaling-law-slides-en/" }
+      - { name: "Post", post: from-hessian-to-functional-scaling-law }
+      - { name: "中文", url: "/writing/from-hessian-to-functional-scaling-law/zh/" }
   - title: code-not-text
     url: https://github.com/Chi-Shan0707/code-not-text
     meta: Solo measurement study · 31,040 reasoning runs

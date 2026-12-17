@@ -17,7 +17,7 @@ preview_alt: "Functional Scaling Law 上方的三幅小图：(1) Hessian 特征�
 
 从 GD 换成 SGD 时，我们要算的是损失的期望，还缺梯度噪声的方差：不知道它，二阶矩的递推就无法闭合。于是我们挑一个足够简单、又和 Hessian 二次型分析完全吻合的模型（高斯线性回归），让这个方差可以算出来。递推随之闭合，再用线性 ODE 作连续近似，解出来就是一个带“遗忘核”的积分。最后留下两个更难的数学问题，它们的答案就是论文里最核心的那个式子。
 
-*本文还有一份配套的[幻灯片（HTML）]({{ '/files/from-hessian-to-functional-scaling-law-slides/' | relative_url }})，沿同样的推导路径展开。*
+*本文还有一份配套的[英文幻灯片（HTML）]({{ '/files/from-hessian-to-functional-scaling-law-slides-en/' | relative_url }})，沿同样的推导路径展开。*
 
 <figure class="figure-wide">
   <a href="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.svg' | relative_url }}" title="打开矢量图"><img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png' | relative_url }}" alt="Functional Scaling Law 上方的三幅小图：(1) Hessian 特征值按幂律衰减，前 M 个方向被训练，其余停在初值；(2) 各方向的指数衰减叠加成幂律学习曲线；(3) 常数与衰减学习率下的期望损失，高出无噪声 GD 的部分标为残留噪声。每幅图与下方公式中对应的项同色。" width="2160" height="1116" loading="lazy"></a>
@@ -532,7 +532,7 @@ $$
 \tag{43}
 $$
 
-因为 $$K_M\le K_\infty\le c\,K$$（$$c$$ 是常数），式 (40) 的上界就是 $$N\le2c\,\mathcal T(b+N)$$。因子 $$2c$$ 只是把学习率放缩了常数倍，为了公式简洁，把它并进 $$\gamma$$，写成 $$N\le\mathcal T(b+N)$$。$$\mathcal T$$ 的两条简单性质撑起了整个论证：它是线性的；它保序（逐点 $$f\le g$$ 推出 $$\mathcal Tf\le\mathcal Tg$$，因为 $$K\ge0$$、$$\gamma\ge0$$）。把不等式代回自己的右边 $$n$$ 次：
+因为 $$K_M\le K_\infty\le c\,K$$（$$c$$ 是常数），式 (40) 的上界就是 $$N\le2c\,\mathcal T(b+N)$$。因子 $$2c$$ 只是把学习率放缩了常数倍，为了公式简洁，把它并进 $$\gamma$$，写成 $$N\le\mathcal T(b+N)$$。$$\mathcal T$$ 的两条简单性质撑起了整个论证：它是线性的；它保序（逐点 $$f\le g$$ 推出 $$\mathcal Tf\le\mathcal Tg$$，因为 $$K\ge0$$、$$\gamma\ge0$$）。一个更直观的看法，是从“还没有噪声”的初猜 $$N^{(0)}=0$$ 出发，反复更新 $$N^{(m+1)}=\mathcal T(b+N^{(m)})$$。第一次更新得到直接注入的噪声 $$\mathcal Tb$$；第二次加入这份噪声抬高损失后新产生的噪声 $$\mathcal T^2b$$；之后每更新一次，就多展开一轮反馈。为了先讲清直觉，这里把上界方程暂时当成等式；下面的不等式会说明这一步为什么不影响量级。把更新式代回自身 $$n$$ 次，得到
 
 $$
 N\le\mathcal Tb+\mathcal TN
@@ -542,7 +542,7 @@ N\le\mathcal Tb+\mathcal TN
 \tag{44}
 $$
 
-$$\mathcal Tb$$ 是一轮噪声，$$\mathcal T^2b$$ 是这轮噪声激起的噪声，依此类推。两个常数分别控制这两部分。记 $$\gamma_{\max}=\sup_r\gamma(r)$$。
+第一项 $$\mathcal Tb$$ 是确定性损失直接注入的噪声；第二项 $$\mathcal T^2b$$ 则是反馈：这份噪声抬高了损失，后面又注入更多噪声。关键是，后面这些轮次不会改变 scaling law 的量级。两个常数分别控制它们：$$\rho$$ 让尚未展开的余项趋于零，$$q$$ 把每一轮反馈都压到第一轮的常数倍。记 $$\gamma_{\max}=\sup_r\gamma(r)$$。
 
 *余项，由 $$\rho$$ 控制。* 固定一个时间范围 $$T$$，记 $$\lVert f\rVert_\infty$$ 为 $$\lvert f\rvert$$ 在 $$[0,T]$$ 上的最大值。$$\mathcal Tf$$ 在 $$t\le T$$ 处只用到 $$f$$ 在 $$[0,t]$$ 上的值，所以迭代时这个范数前后一致。把 $$\gamma$$ 和 $$f$$ 按最大值提出来：
 
