@@ -99,7 +99,7 @@ projects:
     links:
       - { name: "Slides (English HTML)", url: "/files/from-hessian-to-functional-scaling-law-slides-en/" }
       - { name: "Post", post: from-hessian-to-functional-scaling-law }
-      - { name: "中文", url: "/writing/from-hessian-to-functional-scaling-law/zh/" }
+      - { name: "中文 Slides", url: "/files/from-hessian-to-functional-scaling-law-slides/" }
   - title: code-not-text
     url: https://github.com/Chi-Shan0707/code-not-text
     meta: Solo measurement study · 31,040 reasoning runs

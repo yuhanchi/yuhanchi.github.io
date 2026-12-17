@@ -17,7 +17,7 @@ preview_alt: "Functional Scaling Law 上方的三幅小图：(1) Hessian 特征�
 
 从 GD 换成 SGD 时，我们要算的是损失的期望，还缺梯度噪声的方差：不知道它，二阶矩的递推就无法闭合。于是我们挑一个足够简单、又和 Hessian 二次型分析完全吻合的模型（高斯线性回归），让这个方差可以算出来。递推随之闭合，再用线性 ODE 作连续近似，解出来就是一个带“遗忘核”的积分。最后留下两个更难的数学问题，它们的答案就是论文里最核心的那个式子。
 
-*本文还有一份配套的[英文幻灯片（HTML）]({{ '/files/from-hessian-to-functional-scaling-law-slides-en/' | relative_url }})，沿同样的推导路径展开。*
+*本文还有一份配套的[中文幻灯片（HTML）]({{ '/files/from-hessian-to-functional-scaling-law-slides/' | relative_url }})，沿同样的推导路径展开。*
 
 <figure class="figure-wide">
   <a href="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.svg' | relative_url }}" title="打开矢量图"><img src="{{ '/assets/img/posts/from-hessian-to-functional-scaling-law/functional-scaling-overview.png' | relative_url }}" alt="Functional Scaling Law 上方的三幅小图：(1) Hessian 特征值按幂律衰减，前 M 个方向被训练，其余停在初值；(2) 各方向的指数衰减叠加成幂律学习曲线；(3) 常数与衰减学习率下的期望损失，高出无噪声 GD 的部分标为残留噪声。每幅图与下方公式中对应的项同色。" width="2160" height="1116" loading="lazy"></a>
