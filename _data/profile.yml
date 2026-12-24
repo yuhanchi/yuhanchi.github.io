@@ -134,6 +134,7 @@ activities:
     title: Fudan Modern Algorithms Seminar
     venue: School of Mathematical Sciences, Fudan University
     url: https://fdu-modern-algorithms-seminar.github.io/
+    note: "It was my first time planning a seminar from scratch. I learned that it needs a systematic main thread: people can't just give talks; what matters more is an atmosphere for discussion. I also got to know many interesting juniors along the way."
   - kind: Honor
     when: Sep 2026
     title: Shanghai Municipal Scholarship (2025–2026 academic year)
@@ -141,21 +142,26 @@ activities:
     when: Sep 2026 – present
     role: Assistant Counselor for the 2026 undergraduate cohort
     title: School of Mathematical Sciences, Fudan University
+    note: "I have always felt a bit lost and thought a lot, so I hope I can help a few people who feel the same. I'm starting small, with the students right around me."
   - kind: Service
     when: Jun 2026
     role: Founder
     title: Fudan Open Source Initiative
     url: https://github.com/Chi-Shan0707/fdu-opensource-initiative
+    note: "I hoped it would become a starting point for open source at Fudan. Honestly, though, it didn't work out very well."
   - kind: Service
     when: May–Jun 2026
     role: Reviewer
     title: AI for Math Workshop (AI4Math) at ICML 2026
     url: https://ai4math2026.github.io/
+    note: "I took on the role with some trepidation. I was assigned three papers and did my best to read each one in full. AI-assisted reviewing was not yet widespread then, and I tried to use as little AI as possible."
   - kind: Talk
     when: Apr 2026
     title: "From Bandits to PPO: an RL prerequisite seminar"
     venue: Fudan University
     url: /files/From%20Bandits%20to%20PPO.pdf
+    note: "After a winter break of self-study, I gave my first presentation at university."
   - kind: Honor
     when: "2023"
     title: First Prize, National Olympiad in Informatics in Provinces (NOIP), Shanghai
+    note: "I actually started OI in sixth grade. Despite a lot of practice, my mindset wasn't great and my training wasn't very systematic, so I stopped at First Prize."

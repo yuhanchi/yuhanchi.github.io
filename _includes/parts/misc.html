@@ -9,6 +9,7 @@
       {%- if item.kind == "Talk" %}<em>{{ item.title | escape }}</em>{% else %}{{ item.title | escape }}{% endif -%}
       {%- if item.url %}</a>{% endif -%}
       {%- if item.venue %}, {{ item.venue | escape }}{% endif -%}
+      {%- if item.note %}<span class="misc-note">{{ item.note | escape }}</span>{% endif -%}
     </span>
   </li>
   {%- endfor %}
