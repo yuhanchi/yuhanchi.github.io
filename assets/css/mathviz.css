@@ -1,0 +1,45 @@
+/* Interactive figures for math posts (assets/js/mathviz/). Reuses the site's colour variables. */
+.mv-figure .mv {
+  background: rgba(255, 255, 255, .82);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: .7rem .8rem .55rem;
+  text-align: left;
+}
+.mv-canvas { display: block; width: 100%; }
+.mv-canvas.mv-drag { touch-action: none; }
+.mv-canvas.mv-grabbing { cursor: grabbing !important; }
+.mv-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.1rem;
+  margin: .55rem 0 .25rem;
+  font-family: var(--font-ui); font-size: .8rem; color: var(--muted);
+}
+.mv-slider { display: inline-flex; align-items: center; gap: .45rem; }
+.mv-slider input[type="range"] { width: 9.5rem; accent-color: var(--accent); }
+.mv-val { min-width: 2.6em; font-variant-numeric: tabular-nums; color: var(--text); }
+.mv-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.mv-seg button, .mv-btn {
+  font: inherit; background: transparent; border: 0; padding: .22rem .75rem;
+  color: var(--muted); cursor: pointer;
+}
+.mv-seg button + button { border-left: 1px solid var(--line); }
+.mv-seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.mv-btn { border: 1px solid var(--line); border-radius: 999px; }
+.mv-btn:hover, .mv-seg button:hover { color: var(--accent); }
+.mv-seg button[aria-pressed="true"]:hover { color: #fff; }
+.mv-check { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; }
+.mv-check input { accent-color: var(--accent); }
+.mv-readout {
+  font-family: var(--font-ui); font-size: .82rem; line-height: 1.55; color: var(--text);
+  font-variant-numeric: tabular-nums; margin-top: .3rem;
+}
+.mv-readout .pos { color: #b0532c; }
+.mv-readout .neg { color: #3d6b99; }
+.mv-readout .field { color: #28575b; }
+.mv-readout .gold { color: #9a7420; }
+.mv-readout .muted { color: var(--muted); }
+.mv-readout b { font-weight: 600; }
+@media (max-width: 560px) {
+  .mv-figure .mv { padding: .5rem .45rem .45rem; }
+  .mv-slider input[type="range"] { width: 7rem; }
+}

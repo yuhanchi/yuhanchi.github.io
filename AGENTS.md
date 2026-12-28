@@ -130,6 +130,7 @@ unless a redesign is requested; reuse existing components and styles.
 - `_includes/k/writing.html` and `_includes/parts/post-list.html`: writing index.
 - `assets/css/scholar.css`: design-specific appearance.
 - `assets/css/base.css`: shared spacing and components, including details boxes.
+- `assets/js/mathviz/` and `assets/css/mathviz.css`: the shared kit for interactive figures in math posts (`core.js` holds the palette and plotting conventions; each post adds one script that registers its widgets, embedded with `<div class="mv" data-mv="name">`). Reuse and extend it rather than writing a new one.
 - `_config.yml`: URLs, Markdown settings, defaults, and exclusions.
 
 ## Asset and image storage
