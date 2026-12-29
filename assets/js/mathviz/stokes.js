@@ -1,4 +1,4 @@
-/* Interactive figures for "The Essence of Second-Kind Integrals and Stokes' Theorem". */
+/* Interactive figures for the post on Stokes' theorem (_posts/2026-12-28-stokes-theorem.md). */
 (function () {
   "use strict";
   const { C, T, rgba, fmt, Plot, drag, controls, slider, segmented, button, checkbox, readout, GL, register } = window.MV;
@@ -137,50 +137,6 @@
       p.redraw();
     }
     drag(p, H, update);
-    update();
-  });
-
-  /* ---------- 2. the wedge: signed area of a parallelogram ---------- */
-  register("wedge", (root) => {
-    const U = { x: 1.6, y: 0.35 }, V = { x: 0.55, y: 1.25 };
-    const p = Plot(root, { aspect: 0.6, xmin: -2.4, xmax: 2.4, ymin: -1.45, ymax: 1.6, equal: true });
-    const out = readout(root);
-    p.draw = () => {
-      p.grid(0.5);
-      const det = U.x * V.y - U.y * V.x;
-      const col = Math.abs(det) < 0.02 ? C.axis : det > 0 ? C.pos : C.neg;
-      p.fillPoly([[0, 0], [U.x, U.y], [U.x + V.x, U.y + V.y], [V.x, V.y]], rgba(col, 0.18));
-      p.path([[U.x, U.y], [U.x + V.x, U.y + V.y], [V.x, V.y]], rgba(col, 0.6), 1.2, [4, 4]);
-      // turning arrow from u to v
-      const a0 = Math.atan2(U.y, U.x);
-      let da = Math.atan2(V.y, V.x) - a0;
-      while (da > Math.PI) da -= TAU;
-      while (da < -Math.PI) da += TAU;
-      const r = 0.42, ctx = p.ctx;
-      if (Math.abs(da) > 0.08) {
-        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.arc(p.X(0), p.Y(0), r * p.sx, -a0, -(a0 + da * 0.85), da > 0); ctx.stroke(); ctx.restore();
-        const e1 = a0 + da * 0.8, e2 = a0 + da * 0.93;
-        p.arrow(r * Math.cos(e1), r * Math.sin(e1), r * Math.cos(e2), r * Math.sin(e2), col, 1.8, 8);
-      }
-      p.arrow(0, 0, U.x, U.y, C.ink, 2.4, 11);
-      p.arrow(0, 0, V.x, V.y, C.field, 2.4, 11);
-      p.text("u", U.x + 0.1, U.y + 0.05, { size: 17, style: "italic", color: C.ink });
-      p.text("v", V.x + 0.1, V.y + 0.08, { size: 17, style: "italic", color: C.field });
-      p.dot(U.x, U.y, 5, "#fff", C.ink); p.dot(V.x, V.y, 5, "#fff", C.field);
-    };
-    function update() {
-      const det = U.x * V.y - U.y * V.x;
-      const cls = Math.abs(det) < 0.02 ? "muted" : det > 0 ? "pos" : "neg";
-      const note = Math.abs(det) < 0.02
-        ? T("u and v are parallel: the parallelogram is flat, so the value is 0.", "u 与 v 共线：平行四边形压扁了，值为 0。")
-        : det > 0 ? T("v is counterclockwise from u: positive.", "从 u 逆时针转到 v：为正。")
-          : T("v is clockwise from u: negative.", "从 u 顺时针转到 v：为负。");
-      out.set(`<b>dx∧dy(u, v) = u₁v₂ − u₂v₁ = (${fmt(U.x, 2)})(${fmt(V.y, 2)}) − (${fmt(U.y, 2)})(${fmt(V.x, 2)}) = <span class="${cls}">${fmt(det)}</span></b>` +
-        ` &nbsp;·&nbsp; dx∧dy(v, u) = ${fmt(-det)}<br><span class="muted">${note}</span>`);
-      p.redraw();
-    }
-    drag(p, [U, V], update);
     update();
   });
 

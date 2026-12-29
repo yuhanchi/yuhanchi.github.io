@@ -1,7 +1,7 @@
-/* Interactive figures for "The Essence of Euler Integrals: the Gamma and Beta Functions". */
+/* Interactive figures for the post on Euler integrals (_posts/2026-12-28-euler-integrals.md). */
 (function () {
   "use strict";
-  const { C, T, rgba, fmt, Plot, controls, slider, segmented, button, readout, rng, register } = window.MV;
+  const { C, T, rgba, fmt, Plot, controls, slider, button, readout, rng, register } = window.MV;
 
   /* ---------- numerics ---------- */
   const LG = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
@@ -21,7 +21,6 @@
     const x2 = 1 / (x * x);
     return s + 1 / x + x2 / 2 + (x2 / x) * (1 / 6 - x2 * (1 / 30 - x2 * (1 / 42 - x2 / 30)));
   }
-  const isInt = (s) => Math.abs(s - Math.round(s)) < 1e-9;
   function sci(lnv, digits = 4) {
     const e = Math.floor(lnv / Math.LN10), m = Math.exp(lnv - e * Math.LN10);
     if (e < 6) return Math.exp(lnv).toPrecision(digits + 1).replace(/\.?0+$/, "");
@@ -55,59 +54,49 @@
     return pts;
   }
 
-  /* ---------- 1. Γ(s) as an integral over scales ---------- */
-  register("gamma-integrand", (root) => {
-    let s = 2.5, mode = "log";
-    const p = Plot(root, { aspect: 0.5, xmin: -7, xmax: 4.2, ymin: -0.16, ymax: 1.08, pad: { l: 10, r: 10, t: 8, b: 8 } });
+  /* ---------- 1. the length of a Gaussian vector in R^n: a thin shell ---------- */
+  function sciL(lnv, digits = 4) { // a positive number given by its logarithm
+    const e = Math.floor(lnv / Math.LN10);
+    if (e >= -3 && e < 6) return Math.exp(lnv).toPrecision(digits);
+    return `${Math.exp(lnv - e * Math.LN10).toFixed(digits - 1)} × 10<sup>${String(e).replace("-", "−")}</sup>`;
+  }
+  function lnLowerGammaReg(a, x) { // ln P(a, x) = ln[γ(a, x)/Γ(a)], series, fine for x = 1
+    let term = 1 / a, sum = term;
+    for (let k = 1; k < 200; k++) { term *= x / (a + k); sum += term; if (term < sum * 1e-15) break; }
+    return a * Math.log(x) - x - lnGamma(a) + Math.log(sum);
+  }
+  register("gaussian-shell", (root) => {
+    let n = 3;
+    const R1 = 8.6;
+    const p = Plot(root, { aspect: 0.46, xmin: 0, xmax: R1, ymin: -0.16, ymax: 1.25, pad: { l: 8, r: 8, t: 8, b: 6 } });
     const ctl = controls(root);
-    slider(ctl, { label: "s", min: 0.2, max: 12, step: 0.05, value: s, fmt: (v) => v.toFixed(2) }, (v) => { s = v; update(); });
-    segmented(ctl, [["log", T("axis: ln t  (measure dt/t)", "横轴 ln t（测度 dt/t）")], ["lin", T("axis: t  (measure dt)", "横轴 t（测度 dt）")]], mode, (k) => { mode = k; update(); });
+    slider(ctl, { label: T("dimension n", "维数 n"), min: 1, max: 100, step: 0.5, value: n, fmt: (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1)) }, (v) => { n = v; update(); });
     const out = readout(root);
+    const dens = (r) => (r <= 0 ? (n === 1 ? 2 / Math.sqrt(Math.PI) : 0) : Math.exp(Math.LN2 + (n - 1) * Math.log(r) - r * r - lnGamma(n / 2)));
 
     p.draw = () => {
-      const ctx = p.ctx;
-      let f, x0, x1, peak, peakLabel, ticks, tickLab, top;
-      if (mode === "log") {
-        // integrand of ∫ e^{su − e^u} du, u = ln t
-        x0 = -7; x1 = 4.2;
-        f = (u) => Math.exp(s * u - Math.exp(u));
-        peak = Math.log(s); top = Math.exp(s * Math.log(s) - s);
-        peakLabel = "t = s";
-        ticks = [0.01, 0.1, 1, 10, 50].map(Math.log);
-        tickLab = (u) => { const t = Math.exp(u); return "t=" + (t < 1 ? t.toPrecision(1) : Math.round(t)); };
-      } else {
-        x0 = 0; x1 = Math.max(8, s + 4 * Math.sqrt(s) + 2);
-        f = (t) => (t <= 0 ? (s < 1 ? Infinity : s === 1 ? 1 : 0) : Math.exp((s - 1) * Math.log(t) - t));
-        peak = s > 1 ? s - 1 : null; peakLabel = "t = s − 1";
-        top = s > 1.05 ? Math.exp((s - 1) * Math.log(s - 1) - (s - 1)) : f(x1 * 0.03);
-        const step = x1 > 20 ? 5 : x1 > 10 ? 2 : 1;
-        ticks = []; for (let t = 0; t <= x1; t += step) ticks.push(t);
-        tickLab = (t) => (t === 0 ? "0" : String(t));
-      }
-      p.setRange({ xmin: x0, xmax: x1, ymin: -0.16 * top, ymax: 1.1 * top });
-      // area
-      const n = 500, pts = [[x0, 0]];
-      for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; pts.push([x, Math.min(f(x), 1.1 * top)]); }
-      pts.push([x1, 0]);
+      const ctx = p.ctx, N = 600, pts = [[0, 0]];
+      for (let i = 0; i <= N; i++) { const r = R1 * i / N; pts.push([r, Math.min(dens(r), 1.25)]); }
+      pts.push([R1, 0]);
       p.fillPoly(pts, rgba(C.field, 0.16));
-      curve(p, f, x0, x1, n, C.field, 2.4, null, [0, 1.1 * top]);
-      ctx.save(); ctx.strokeStyle = C.axis; ctx.beginPath(); ctx.moveTo(p.X(x0), p.Y(0)); ctx.lineTo(p.X(x1), p.Y(0)); ctx.stroke(); ctx.restore();
-      xTicks(p, ticks, 0, tickLab);
-      if (peak !== null && peak > x0 && peak < x1) {
-        p.path([[peak, 0], [peak, top]], C.gold, 1.6, [5, 4]);
-        p.text(peakLabel, p.X(peak) + 7, p.Y(0.55 * top), { px: true, size: 13, color: C.gold });
-      }
+      curve(p, dens, 0, R1, N, C.field, 2.4, null, [0, 1.25]);
+      ctx.save(); ctx.strokeStyle = C.axis; ctx.beginPath(); ctx.moveTo(p.X(0), p.Y(0)); ctx.lineTo(p.X(R1), p.Y(0)); ctx.stroke(); ctx.restore();
+      xTicks(p, [0, 1, 2, 3, 4, 5, 6, 7, 8], 0);
+      p.path([[1, 0], [1, 1.12]], C.gold, 1.6, [5, 4]);
+      p.text(T("unit sphere, r = 1", "单位球面 r = 1"), p.X(1) + 6, p.Y(1.12), { px: true, size: 12, color: C.gold });
+      const pk = Math.sqrt(n / 2);
+      p.path([[pk, 0], [pk, 0.98]], C.muted, 1.2, [2, 4]);
+      p.text("√(n/2)", p.X(pk) + 5, p.Y(0.98), { px: true, size: 12, color: C.muted });
+      p.text("r = |G|", p.X(R1) - 4, p.Y(0.9), { px: true, size: 12, color: C.muted, align: "right" });
     };
     function update() {
-      const G = gamma(s);
-      let html = `<b>Γ(${s.toFixed(2)}) = <span class="field">${G < 1e6 ? G.toPrecision(6) : sci(lnGamma(s))}</span></b>`;
-      if (isInt(s)) html += ` &nbsp;=&nbsp; (${Math.round(s) - 1})!`;
-      html += `<br><span class="muted">${mode === "log"
-        ? T("Shaded area = Γ(s). With the scale-invariant measure dt/t = d(ln t), the integrand tˢe⁻ᵗ peaks exactly at t = s: Γ(s) mostly looks at scales near s. As u = ln t → −∞ the integrand decays like eˢᵘ, which is why s > 0 is needed.",
-          "阴影面积 = Γ(s)。用尺度不变的测度 dt/t = d(ln t)，被积函数 tˢe⁻ᵗ 的峰恰好在 t = s：Γ(s) 主要看的是 s 附近的尺度。当 u = ln t → −∞ 时被积函数像 eˢᵘ 一样衰减，这就是需要 s > 0 的原因。")
-        : T("Same area, ordinary measure dt. Now the peak of tˢ⁻¹e⁻ᵗ sits at t = s − 1, and for s < 1 the integrand blows up at 0 (the area stays finite). The “−1” is the 1/t of dt/t hiding inside dt.",
-          "同一块面积，换成普通测度 dt。此时 tˢ⁻¹e⁻ᵗ 的峰在 t = s − 1；s < 1 时被积函数在 0 附近趋于无穷（面积仍有限）。那个“−1”就是 dt/t 里的 1/t 藏进了 dt。")}</span>`;
-      out.set(html);
+      const lnS = Math.LN2 + (n / 2) * Math.log(Math.PI) - lnGamma(n / 2);
+      const lnB = (n / 2) * Math.log(Math.PI) - lnGamma(n / 2 + 1);
+      const lnP = lnLowerGammaReg(n / 2, 1);
+      out.set(`<b>Γ(n/2) = <span class="field">${sciL(lnGamma(n / 2))}</span></b> &nbsp;·&nbsp; |S<sup>n−1</sup>| = 2π<sup>n/2</sup>/Γ(n/2) = ${sciL(lnS)}` +
+        ` &nbsp;·&nbsp; |B<sup>n</sup>| = ${sciL(lnB)} &nbsp;·&nbsp; P(|G| ≤ 1) = ${sciL(lnP)}` +
+        `<br><span class="muted">${T("Density of the length |G| when G has density π^(−n/2) e^(−|x|²) on ℝⁿ, namely 2rⁿ⁻¹e^(−r²)/Γ(n/2). As n grows, the peak moves out like √(n/2) while the width stays about the same (the standard deviation of |G| tends to 1/2), and the mass inside the unit ball vanishes. Non-integer n uses the same formula.",
+          "G 在 ℝⁿ 上的密度为 π^(−n/2) e^(−|x|²) 时，长度 |G| 的密度 2rⁿ⁻¹e^(−r²)/Γ(n/2)。n 增大时，峰像 √(n/2) 一样往外移，宽度却几乎不变（|G| 的标准差趋于 1/2），单位球内的质量趋于零。n 取非整数时公式照用。")}</span>`);
       p.redraw();
     }
     update();
