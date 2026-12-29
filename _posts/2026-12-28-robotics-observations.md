@@ -13,14 +13,14 @@ preview_alt: "A slide from the Research AI+ embodied-AI year-end gathering: \"Em
 - Name tags from companies such as AgiBot drew far more attention than tags reading Fudan, SJTU, or AI Lab.
 - Two groups of people work on robotics: those trained in classical motion control and those coming from computer vision. Their technical perspectives differ a lot, yet both are now thinking about RUA.
 - RUA is hot, but for now, real deployments are still overwhelmingly dominated by VLAs and grippers.
-- Everyone is talking theory.
+- Everyone is talking about "big-sleep theory."
 - Whether you come from classical control or switched over from CV, the field feels somewhat overcrowded. I also came across a few interesting RUA-related works, and I hope we will see more paradigm-shifting work later on.
 
 ## 02 / From Action Scaling to Reasoning Scaling
 
 - When GPT-6 Astra controls a robot, it really likes to triangulate, explicitly using the camera's intrinsic and extrinsic parameters for spatial reasoning.
 - PEAR demonstrates the potential of a 27B open-source model; Fast-RUA goes further, reaching sub-second decisions with 3D tools + Code as Action + SFT + RL.
-- But Astra's chain of thought is not visible, and the same is true of other frontier models.
+- But Astra's chain of thought is not visible, and the same is true of other frontier models. That is why the occasional summaries we do get are actually well suited for learning (they are short enough).
 - Moving from action scaling to reasoning scaling can bring richer intermediate supervision, better interpretability, and a more natural alignment with Internet pretraining. The catch is that language describes physical states far less well than the state itself does.
 
 ## 03 / RL

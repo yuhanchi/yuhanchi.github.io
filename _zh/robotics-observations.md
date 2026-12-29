@@ -11,17 +11,17 @@ preview_alt: "Research AI+ 具身年度尾牙上的一页幻灯片：“Embodime
 
 ## 01 / Robotics 圈子
 
-- 智元等公司的名帖，得到的关注远大于复交、AI Lab 的 tag。
+- 智元等公司的名贴，得到的关注远大于复交、AI Lab 的 tag。
 - 做 robotics 的有两拨人：传统运控出身的和 CV 出身的。两边的技术视角差异很大，但现在都在思考 RUA。
 - RUA 很火，但现阶段的落地依然是 VLA 和夹爪绝对主导。
-- 大家都在大谈理论。
+- 大家都在大谈大睡理论。
 - 无论是传统运控还是从 CV 转过来的人，这片领域都有些 overcrowded。也看到了几篇有趣的 RUA 相关工作，希望后续能做出更有范式革新的东西。
 
 ## 02 / From Action Scaling to Reasoning Scaling
 
 - GPT-6 Astra 操控机器人时非常喜欢做三角测量，显式地利用相机内外参进行空间推理。
 - PEAR 验证了 27B 开源模型的潜力；Fast-RUA 更进一步，通过 3D tools + Code as Action + SFT + RL 实现了亚秒级决策。
-- 但是 Astra 本身的思维链不可见，其他 frontier model 也是如此。
+- 但是 Astra 本身的思维链不可见，其他 frontier model 也是如此。所以零星获得的summary也恰恰很适合学习（足够短）。
 - 从 action scaling 转向 reasoning scaling，可以引入更丰富的中间监督、更好的可解释性，也能和 Internet pretraining 更自然地对齐。只是，语言对物理状态的表达能力远不如 state 本身。
 
 ## 03 / RL
