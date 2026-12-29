@@ -333,8 +333,6 @@ $$
 y\succ z.
 $$
 
-Why arrange the rankings this way? Cover the middle comparison $y$ versus $z$ for a moment. Only $G_1$ supports $x$ over $z$, and only $G_2$ supports $y$ over $x$. Now put $y\succ z$ back. Wherever society places $x$, at least one of those two groups gets its way against everybody else. IIA lets us carry that win to every profile with the same votes on that pair.
-
 By completeness, either
 
 $$

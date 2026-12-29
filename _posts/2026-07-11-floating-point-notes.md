@@ -297,10 +297,11 @@ The underlying philosophy for calculations is to **reduce complex operations to 
 ### Addition (`+`) and Subtraction (`-`)
 
 1. **Alignment:** The CPU right-shifts the fraction of the number with the smaller exponent until both exponents match.
-2. **Addition:** Add or subtract the aligned significands, keeping extra bits for rounding.
-3. **Normalization and rounding:** Adjust the exponent as the leading bit moves, then round to the available precision.
+2. **Integer Math:** The fractions are fed into the **exact same two's complement adder circuit** used for integers.
+3. **Normalization:** The CPU shifts the fraction back into the $$1.\text{xxx}$$ format and adjusts the exponent accordingly.
 
-Where does **catastrophic cancellation** happen? Try keeping four significant decimal digits. The numbers 1.2344 and 1.2336 round to 1.234 and 1.234. Subtracting the stored values gives exactly zero. The true difference is 0.0008. The subtraction was exact! We lost the digits that mattered when we rounded the inputs. Subtracting away the common leading digits made that loss visible.
+
+*Warning:* Subtracting two very close numbers causes **catastrophic cancellation**, where significant bits cancel out, instantly destroying precision.
 
 
 ### Multiplication (`*`) and Division (`/`)
