@@ -12,13 +12,45 @@ preview_alt: "左边是一个小格子及其逆时针的边界；右边是 3×3 
 
 <link rel="stylesheet" href="{{ '/assets/css/mathviz.css' | relative_url }}">
 
-在第一门分析课里，Green、Gauss、Stokes 三个公式是一个一个出场的。它们活在二维或三维，各自配一个算子（梯度、旋度、散度），各自有一套符号规则。站在三维空间里看，这是三个定理。到了 $$\mathbb R^n$$ 里只剩一个：
+给我一个正方形，我就能沿着它的四条边走一圈。再给我一个给路径打分的规则，我就能用它给正方形打分。这里的映射到底朝哪个方向走？
+
+## 反过来的箭头
+
+从实向量空间 $$V$$ 出发。所有从 $$V$$ 到 $$\mathbb R$$ 的线性映射组成它的对偶空间 $$V^*$$。比如在平面上，给 $$dx$$ 一小步 $$(a,b)$$，它就返回 $$a$$，也就是这一步往东走了多远，往西走算负数。
+
+现在有一个线性映射 $$A:V\to W$$，手里还有一个 $$\ell\in W^*$$。怎么用它来量 $$V$$ 里的向量 $$v$$？先让 $$v$$ 经过 $$A$$ 就行。
 
 $$
-\int_{\partial M}\omega=\int_M d\omega .
+\begin{array}{ccc}
+V & \overset{A}{\longrightarrow} & W \\
+v & \longmapsto & Av \\[4pt]
+A^*\ell & \longleftarrow & \ell \\
+V^* & \underset{A^*}{\longleftarrow} & W^*
+\end{array}
 $$
 
-把一张曲面切成两块，沿切口一来一回，两次积分就抵消了。这解释了为什么最后只剩外边界。可沿着一小块曲面的边缘走一圈，怎么就知道在里面一个点上该积什么？
+$$
+(A^*\ell)(v)=\ell(Av).
+$$
+
+向量往右走，量向量的规则往左走。作用在规则上的这个映射就是**转置** $$A^*$$。
+
+把 $$A$$ 换成 $$\partial$$，再读一遍这张图。上面一行，给定一个定向正方形 $$C$$，取它的边界。下面一行，从右边出发，手里的规则 $$I_\omega$$ 是沿一条路径对 $$\omega$$ 积分。
+
+$$
+\begin{array}{ccc}
+C & \overset{\partial}{\longrightarrow} & \partial C \\[5pt]
+I_{d\omega} & \underset{\partial^*}{\longleftarrow} & I_\omega
+\end{array}
+$$
+
+$$
+\int_C d\omega=\int_{\partial C}\omega .
+$$
+
+拿 $$\omega=x\,dy$$ 试试，沿单位正方形 $$[0,1]^2$$ 逆时针走一圈。上下两条边上 $$y$$ 不变，左边那条边上 $$x=0$$。只剩右边那条边，我们沿着它往上走，积出来是 $$1$$。绕着边走一圈，居然量出了面积。
+
+Stokes 定理里让我觉得奇妙的是左下角。转置自然给了我们一个给曲面打分的规则。可这个分数，为什么能靠在曲面的**每一点**上算出一个东西，再把它积起来得到？这个东西又该怎么算？
 
 ## 第二型积分吃进去的是什么
 
@@ -65,10 +97,10 @@ $$
 
 ## 区域与形式的配对
 
-记
+图的下半行可以搬到任意维。记
 
 $$
-\langle M,\omega\rangle=\int_M\omega .
+I_\omega(M)=\langle M,\omega\rangle=\int_M\omega .
 $$
 
 它对 $$\omega$$ 线性。允许形式和之后，它对 $$M$$ 也线性：$$-M$$ 是反向定向的 $$M$$，$$M_1+M_2$$ 是两块合在一起。区域在一边，形式在另一边，像列向量和行向量，积分就是它们之间的乘积。

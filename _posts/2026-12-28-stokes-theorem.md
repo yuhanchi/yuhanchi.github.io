@@ -11,13 +11,45 @@ preview_alt: "Left: one small cell with its counterclockwise boundary. Right: a 
 
 <link rel="stylesheet" href="{{ '/assets/css/mathviz.css' | relative_url }}">
 
-In a first course, the theorems of Green, Gauss, and Stokes arrive one at a time. They live in two or three dimensions, each comes with its own operator (gradient, curl, divergence), and each has its own rule for the signs. From inside three-dimensional space they look like three theorems. In $$\mathbb R^n$$ there is only one,
+Give me a square and I'll walk around its four edges. Give me a rule for measuring a walk and I can now use it to measure a square. Which way did the map go?
+
+## The arrow that goes backwards
+
+Start with a real vector space $$V$$. Its dual space $$V^*$$ consists of all linear maps from $$V$$ to $$\mathbb R$$. For example, $$dx$$ takes a step $$(a,b)$$ and returns $$a$$. It measures how far east I went, counting west as negative.
+
+Now suppose $$A:V\to W$$ is linear and $$\ell\in W^*$$. How can I use $$\ell$$ to measure a vector $$v\in V$$? Send it through $$A$$ first.
 
 $$
-\int_{\partial M}\omega=\int_M d\omega .
+\begin{array}{ccc}
+V & \overset{A}{\longrightarrow} & W \\
+v & \longmapsto & Av \\[4pt]
+A^*\ell & \longleftarrow & \ell \\
+V^* & \underset{A^*}{\longleftarrow} & W^*
+\end{array}
 $$
 
-Cut a surface in two and the two walks along the cut cancel. That explains why only the outer boundary survives. But how can a walk around the edge of a tiny patch tell us what to integrate at a point inside it?
+$$
+(A^*\ell)(v)=\ell(Av).
+$$
+
+The vector goes to the right. The measuring rule comes back to the left. This map on the rules is the **transpose** $$A^*$$.
+
+Now read the same picture with $$A=\partial$$. Across the top, take the boundary of an oriented square $$C$$. Across the bottom, start on the right with the rule $$I_\omega$$ that integrates $$\omega$$ along a path.
+
+$$
+\begin{array}{ccc}
+C & \overset{\partial}{\longrightarrow} & \partial C \\[5pt]
+I_{d\omega} & \underset{\partial^*}{\longleftarrow} & I_\omega
+\end{array}
+$$
+
+$$
+\int_C d\omega=\int_{\partial C}\omega .
+$$
+
+Try $$\omega=x\,dy$$ on the unit square $$[0,1]^2$$, walking counterclockwise. The horizontal edges contribute nothing because $$y$$ stays fixed. On the left $$x=0$$. Only the right edge counts, and we walk up it, so we get $$1$$. We just measured the area by walking around the edge.
+
+The surprising part of Stokes' theorem is the bottom left corner. The transpose automatically gives us a rule for scoring a surface. Why can we compute that score by integrating something defined **at each point** of the surface? And how do we find it?
 
 ## What a second-kind integral eats
 
@@ -64,10 +96,10 @@ The integral $$\int_M\omega$$ is the limit of $$\sum_j\omega_{p_j}(\text{piece}_
 
 ## Regions and forms are paired
 
-Write
+The bottom row of the diagram works in any dimension. Write
 
 $$
-\langle M,\omega\rangle=\int_M\omega .
+I_\omega(M)=\langle M,\omega\rangle=\int_M\omega .
 $$
 
 This is linear in $$\omega$$. It is also linear in $$M$$ once we allow formal sums: $$-M$$ is $$M$$ with the opposite orientation, and $$M_1+M_2$$ is the two regions taken together. Regions on one side and forms on the other are like column vectors and row vectors, and integration is the product between them.
