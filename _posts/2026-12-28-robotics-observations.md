@@ -4,6 +4,8 @@ date: "2026-12-28"
 description: "Recent observations and reflections on robotics: the state of the field, the turn from action scaling to reasoning scaling, how much RL really needs, the hard parts of simulation and world models, and the still-open question of a scaling recipe for embodied AI."
 category: "tech"
 tags: ["AI", "robotics", "reflection"]
+preview_image: "/assets/img/posts/robotics-observations/weiya-slide.jpg"
+preview_alt: "A slide from the Research AI+ embodied-AI year-end gathering: \"Embodiment × System 0 × Scaffold × VLM codesign. 数据闭环依然是未来的关键，可靠本体，可靠的，可理解的决策接口是现在的卡点\" (the data flywheel is still the key to the future; reliable robot bodies and reliable, interpretable decision interfaces are the bottleneck today)."
 ---
 
 ## 01 / The Robotics Crowd

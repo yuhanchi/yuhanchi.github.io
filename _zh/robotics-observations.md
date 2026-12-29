@@ -5,6 +5,8 @@ slug: "robotics-observations"
 description: "最近对 robotics 的一些观察和思考：圈子里的现状，从 action scaling 转向 reasoning scaling，RL 的门槛，仿真与世界模型的难点，以及具身智能的 scaling recipe 还悬而未决。"
 category: "tech"
 tags: ["AI", "robotics", "reflection"]
+preview_image: "/assets/img/posts/robotics-observations/weiya-slide.jpg"
+preview_alt: "Research AI+ 具身年度尾牙上的一页幻灯片：“Embodiment × System 0 × Scaffold × VLM codesign。数据闭环依然是未来的关键，可靠本体，可靠的，可理解的决策接口是现在的卡点”。"
 ---
 
 ## 01 / Robotics 圈子
