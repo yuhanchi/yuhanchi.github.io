@@ -363,4 +363,43 @@
   });
 
   window.MV.init();
+
+  register("bent-square", (root) => {
+    let a = .65, sign = 1;
+    const bar = controls(root);
+    slider(bar, {label: T("Height a", "高度 a"), min: 0, max: 1, step: .05, value: a, fmt: x => fmt(x,2)},
+      x => { a = x; p.redraw(); });
+    checkbox(bar, T("Reverse orientation", "反转定向"), false, b => { sign = b ? -1 : 1; p.redraw(); });
+    const p = new Plot(root, {xmin: -.14, xmax: 3.25, ymin: -.49, ymax: 1.5, equal: true, aspect: .59});
+    const out = readout(root);
+    p.draw = () => {
+      const flat = (u,v) => [1.05*u, .94*v];
+      const bent = (u,v) => [1.63 + 1.25*u + .14*v, .1 + .55*v - .32*u + 3.5*a*u*(1-u)];
+      const density = u => sign * (1 + 4*a*(1-2*u));
+      const n = 16, label = {align: "center", size: p.w < 430 ? 12 : 15};
+      for (const map of [flat,bent]) {
+        for (let j = n-1; j >= 0; j--) for (let i = 0; i < n; i++) {
+          const u = i/n, v = j/n, h = 1/n, d = density(u+h/2);
+          const tile = [map(u,v),map(u+h,v),map(u+h,v+h),map(u,v+h),map(u,v)];
+          p.fillPoly(tile, rgba(d > 0 ? C.pos : C.neg, .06 + .17*Math.abs(d)));
+          p.path(tile, rgba(C.ink,.26), .65);
+        }
+        p.path([map(.5,0),map(.5,1)], C.gold, 2.3, [5,3]);
+        for (const edge of [t => map(t,0), t => map(1,t), t => map(1-t,1), t => map(0,1-t)]) {
+          p.path(Array.from({length:65}, (_,i) => edge(i/64)), C.ink, 1.6);
+          p.arrow(...edge(.5-sign*.09), ...edge(.5+sign*.09), C.ink, 1.6, p.w < 430 ? 6 : 9);
+        }
+      }
+      p.text(T("Parameter square", "参数方格"), .52, -.39, label);
+      p.text(T("Surface", "曲面"), 2.33, -.39, label);
+      p.text("Φ →", 1.34, .53, label);
+      p.text("0", -.08, .47, label);
+      p.text(sign > 0 ? "+1" : "−1", 1.18, .22, label);
+      // Each half has linear density, so its midpoint rule is exact.
+      const left = density(.25)/2, right = density(.75)/2;
+      out.set(T("Interior ", "内部 ") + fmt(left,2) + (right < 0 ? " − " : " + ") +
+        fmt(Math.abs(right),2) + " = " + fmt(left+right,2) + " · " + T("boundary ", "边界 ") + sign);
+    };
+    p.redraw();
+  });
 })();

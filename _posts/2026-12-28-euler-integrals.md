@@ -71,6 +71,21 @@ $$
 
 In a thin shell $$1\le R\le1+\delta$$, each $$y$$ in the unit ball contributes $$2\pi\delta$$ to first order, so the shell has volume $$2\pi\lvert B^n\rvert\,\delta$$, and also $$\lvert S^{n+1}\rvert\,\delta$$. The computation says more: the part of $$S^{n+1}$$ lying over any region $$A\subset B^n$$ has area $$2\pi\lvert A\rvert$$. If you drop two coordinates from a uniformly random point on $$S^{n+1}$$, you get a uniformly random point in $$B^n$$. For $$n=1$$ this is Archimedes' observation about the sphere $$S^2$$: slices of equal thickness have equal area.
 
+Why drop exactly two coordinates? Hide $$k$$ coordinates instead. At fixed $$y$$ their radial volume factor is $$\rho^{k-1}d\rho=\rho^{k-2}R\,dR$$. On the unit sphere this leaves a density proportional to $$(1-\lvert y\rvert^2)^{(k-2)/2}$$. Hide one coordinate and points pile up near the rim. Hide three and they favor the center. Two is the one case where the shrinking sphere over $$y$$ and the thickening radial slice cancel exactly.
+
+There is a trap in looking at a disk full of dots. Even at constant density, the outer rings hold more dots if the rings have equal width. To give them equal area, divide the squared radius $$X=r^2$$ evenly. Keep two coordinates and hide $$k$$. Since $$2\pi r\,dr=\pi\,dX$$, integrating the density above from $$x$$ to 1 and normalizing gives
+
+$$
+\Pr(X>x)=(1-x)^{k/2},\qquad 0\le x\le 1.
+$$
+
+<figure class="mv-figure">
+  <div class="mv" data-mv="disk-projection"></div>
+  <figcaption><strong>Project onto a disk.</strong> Left, 3,000 uniform random directions projected onto their first two coordinates. Right, the fraction in each ring, from the center out, with the exact probabilities in gold. The dashed line marks 10%. Select the outermost ring. How many points would you expect there if we hid just one coordinate?</figcaption>
+</figure>
+
+The outermost ring takes up a tenth of the area. Hide one coordinate and it catches about $$\sqrt{0.1}\approx 31.6\%$$ of the points. Hide six and it catches only $$0.1^3=0.1\%$$. That is a factor of over 300 for the very same ring. We will meet $$X$$ again as a Beta random variable.
+
 ## Non-integer dimensions
 
 Nothing in $$r^{n-1}\,dr$$ requires $$n$$ to be an integer, and $$\Gamma(s)$$ for real $$s>0$$ is the same radial integral in "dimension $$2s$$". Physicists use this: in dimensional regularization, Feynman integrals are computed in $$d=4-\varepsilon$$ dimensions, with $$\int e^{-\lvert k\rvert^2}\,d^dk=\pi^{d/2}$$ and the sphere factor $$2\pi^{d/2}/\Gamma(d/2)$$ taken as definitions for non-integer $$d$$.
@@ -129,6 +144,8 @@ $$
 
 The Beta function measures how a sphere splits between two orthogonal subspaces. In probability terms: for a uniformly random direction in $$\mathbb R^{m+n}$$, the share of its squared length in the first $$m$$ coordinates has density $$x^{m/2-1}(1-x)^{n/2-1}/B(\tfrac m2,\tfrac n2)$$, the $$\mathrm{Beta}(\tfrac m2,\tfrac n2)$$ distribution.
 
+Take $$n=2$$. The share is then the squared radius of a uniform point in $$B^m$$, by the projection we just worked out. For this share to be at most $$x$$, the point must land in a ball of radius $$\sqrt x$$. Its volume fraction is $$x^{m/2}$$. Differentiate and we get the $$\mathrm{Beta}(m/2,1)$$ density straight from the scaling of volume.
+
 The same computation works for real exponents once the square roots are removed. Put $$u=\lvert y\rvert^2$$ and $$v=\lvert z\rvert^2$$; the exponential only sees the total $$R=u+v$$, so use the total and the share $$x=u/(u+v)$$ as coordinates. Then $$u=Rx$$, $$v=R(1-x)$$, $$du\,dv=R\,dR\,dx$$, and the integrand separates:
 
 $$
@@ -136,6 +153,10 @@ $$
 $$
 
 The separation has a probabilistic meaning. Let $$G=(G_1,G_2)$$ be a random vector in $$\mathbb R^m\times\mathbb R^n$$ with density $$\pi^{-(m+n)/2}e^{-\lvert y\rvert^2-\lvert z\rvert^2}$$. Then $$\lvert G_1\rvert^2\sim\mathrm{Gamma}(\tfrac m2)$$ and $$\lvert G_2\rvert^2\sim\mathrm{Gamma}(\tfrac n2)$$ are independent, their sum $$\lvert G\rvert^2$$ is $$\mathrm{Gamma}(\tfrac{m+n}2)$$, the share $$\lvert G_1\rvert^2/\lvert G\rvert^2$$ is $$\mathrm{Beta}(\tfrac m2,\tfrac n2)$$, and the total and the share are independent. The independence is rotation invariance: the length of $$G$$ is independent of its direction, and the share depends only on the direction. For real $$p,q$$ the statement survives without the geometry: if $$U\sim\mathrm{Gamma}(p)$$ and $$V\sim\mathrm{Gamma}(q)$$ are independent, then $$U+V$$ and $$U/(U+V)$$ are independent, which is the separation above.
+
+There are two kinds of independence here. Which survives if we change the Gaussian? Pick a uniform direction and independently toss a coin to decide how far to go, 1 for heads and 2 for tails. The share still has the same Beta law and is still independent of the total. But the two squared lengths $$U,V$$ now tell us something about each other. As soon as I see $$U>1$$, I know we went 2, so $$V=4-U$$.
+
+What is special about the Gaussian is that it separates in both coordinate systems. Written as $$e^{-(u+v)}$$, it sees only the total. Written as $$e^{-u}e^{-v}$$, it gives each block its own factor. For a positive continuous radial density factor $$h(u+v)$$ to split into a product like this, evaluating the product on the two axes gives $$h(u+v)h(0)=h(u)h(v)$$. Taking logs, $$\log(h(t)/h(0))$$ is continuous and additive, hence linear. Integrability forces the slope to be negative. Asking for independence of the two blocks has led us back to the Gaussian.
 
 <figure class="mv-figure">
   <div class="mv" data-mv="gamma-beta"></div>

@@ -38,6 +38,8 @@ Like observations that helped physicists develop thermodynamics, verified proofs
 
 Verification settles truth, but understanding still lives in the mind rather than the compiler. Mathematicians have long turned opaque arguments into understanding by reworking them, and a collection of machine-generated proofs could sometimes invite the same process. An awkward proof may contain a useful idea that has not yet been expressed clearly.
 
+Suppose ten proofs use the same lemma. Is the lemma essential, or did the same search procedure simply find the same shortcut ten times? One experiment would be to look for a case where the lemma fails. If the conclusion survives, we have a reason to look for a weaker hypothesis. If the conclusion fails too, the counterexample may tell us which step mattered.
+
 ### Some concerns
 
 - **What about failures?** Failures are ambiguous. Failing to find a proof or counterexample may reflect the model's limitations or the nature of the conjecture itself. We need to distinguish the two.

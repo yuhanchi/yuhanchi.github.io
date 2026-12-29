@@ -287,4 +287,55 @@
   });
 
   window.MV.init();
+
+  register("disk-projection", (root) => {
+    let k = 2, ring = 9;
+    const bar = controls(root);
+    MV.segmented(bar, [1, 2, 3, 6].map(n => [n, "k = " + n]), k, n => { k = n; p.redraw(); });
+    slider(bar, {label: T("Ring", "圆环"), min: 1, max: 10, step: 1, value: ring},
+      n => { ring = n; p.redraw(); });
+    const p = new Plot(root, {xmin: -1.1, xmax: 3.6, ymin: -1.32, ymax: 1.22, equal: true, aspect: .56});
+    const out = readout(root);
+    const circle = r => Array.from({length: 121}, (_, i) =>
+      [r * Math.cos(i * Math.PI / 60), r * Math.sin(i * Math.PI / 60)]);
+    p.draw = () => {
+      const rand = rng(321), counts = Array(10).fill(0), N = 3000;
+      const hi = ring / 10, lo = (ring - 1) / 10;
+      p.fillPoly(circle(Math.sqrt(hi)), rgba(C.gold, .28));
+      p.fillPoly(circle(Math.sqrt(lo)), C.bg);
+      for (let j = 1; j <= 10; j++) p.path(circle(Math.sqrt(j / 10)), C.grid, 1);
+      for (let i = 0; i < N; i++) {
+        // Normalize a Gaussian direction, keeping the first two coordinates.
+        const r2 = -2 * Math.log(1 - rand()), angle = 2 * Math.PI * rand();
+        let total = r2;
+        for (let j = 0; j < 6; j++) {
+          const z = Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+          if (j < k) total += z * z;
+        }
+        const x = r2 / total, bin = Math.floor(10 * x);
+        counts[bin]++;
+        p.dot(Math.sqrt(x) * Math.cos(angle), Math.sqrt(x) * Math.sin(angle),
+          p.w < 420 ? .85 : 1.25, rgba(bin === ring - 1 ? C.pos : C.field, .56));
+      }
+      for (const x of [lo, hi]) p.path(circle(Math.sqrt(x)), C.gold, 1.5);
+      const tail = x => Math.pow(1 - x, k / 2);
+      const y = prob => 6 * prob - 1;
+      for (let j = 0; j < 10; j++) {
+        const l = 1.35 + .21 * j, r = l + .18, top = y(counts[j] / N);
+        p.fillPoly([[l,-1],[l,top],[r,top],[r,-1]], rgba(j === ring - 1 ? C.pos : C.field, .78));
+        const exact = y(tail(j / 10) - tail((j + 1) / 10));
+        p.path([[l,exact],[r,exact]], C.gold, 2.5);
+      }
+      p.path([[1.31,-.4],[3.47,-.4]], C.ink, 1, [3,3]);
+      const label = {align: "center", size: p.w < 430 ? 12 : 15};
+      p.text(T("Equal areas", "等面积圆环"), 0, -1.2, label);
+      p.text(T("Center → rim", "圆心 → 边缘"), 2.4, -1.2, label);
+      p.text(T("Mass per ring", "每环概率"), 2.4, 1.1, label);
+      const pct = x => fmt(x * 100, 1) + "%";
+      out.set("r² ∈ [" + fmt(lo,1) + ", " + fmt(hi,1) + "] · " +
+        T("sample ", "样本 ") + pct(counts[ring-1] / N) + " · " +
+        T("exact ", "理论 ") + pct(tail(lo) - tail(hi)));
+    };
+    p.redraw();
+  });
 })();

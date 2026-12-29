@@ -1,7 +1,7 @@
 ---
 title: "d Is the Transpose of ∂: Second-Kind Integrals and Stokes' Theorem"
 date: "2026-12-28"
-description: "Integrating a form over a region is a pairing, and taking the boundary is a linear operation on regions that involves no calculus. Stokes' theorem says that d is the transpose of ∂, and the calculus inside it is the one-variable fundamental theorem, applied one direction at a time. Green, Gauss, and the classical Stokes formula are this statement in two and three dimensions, where some forms can pass for vector fields."
+description: "Green, Gauss, and Stokes all relate an integral over a boundary to one over the interior. Cutting a region into pieces explains the cancellation along the cuts. Where do the partial derivatives and their signs come from?"
 category: "tech"
 tags: ["mathematics", "analysis", "differential-forms"]
 math: true
@@ -14,10 +14,10 @@ preview_alt: "Left: one small cell with its counterclockwise boundary. Right: a 
 In a first course, the theorems of Green, Gauss, and Stokes arrive one at a time. They live in two or three dimensions, each comes with its own operator (gradient, curl, divergence), and each has its own rule for the signs. From inside three-dimensional space they look like three theorems. In $$\mathbb R^n$$ there is only one,
 
 $$
-\int_{\partial M}\omega=\int_M d\omega ,
+\int_{\partial M}\omega=\int_M d\omega .
 $$
 
-and it says less than it seems to. Integration pairs a region with a form. On regions there is an operation that involves no calculus at all: taking the boundary. The theorem says that $$d$$ is the transpose of this operation, and the calculus inside it is $$\int_a^b f'(x)\,dx=f(b)-f(a)$$, applied one direction at a time.
+Cut a surface in two and the two walks along the cut cancel. That explains why only the outer boundary survives. But how can a walk around the edge of a tiny patch tell us what to integrate at a point inside it?
 
 ## What a second-kind integral eats
 
@@ -80,7 +80,7 @@ $$
 \partial M_1+\partial M_2=\partial M .
 $$
 
-A linear map acting on one side of a pairing has a transpose acting on the other side. So define $$d\omega$$ by asking
+Fix $$\omega$$. Taking the boundary of $$C$$ and integrating $$\omega$$ over it gives a linear functional of $$C$$. This is the transpose of $$\partial$$ acting on the integration functional of $$\omega$$. Can we represent the result by integrating a single form $$d\omega$$ over the cells themselves? We want
 
 $$
 \langle C,\ d\omega\rangle=\langle\partial C,\ \omega\rangle
@@ -93,7 +93,7 @@ d\omega_p(v_1,\dots,v_k)=\lim_{h\to0}\frac{1}{h^k}\int_{\partial P_h}\omega .
 \tag{1}
 $$
 
-If this limit exists and gives a $$k$$-form, Stokes' theorem follows by cutting $$M$$ into cells $$C_j$$ of size $$\varepsilon$$:
+For a smooth form on a compact region, suppose the approximation in (1) has error $$o(1)$$ uniformly over the cells. Cutting $$M$$ into cells $$C_j$$ of size $$\varepsilon$$ then gives the idea of the proof:
 
 $$
 \int_M d\omega\;\approx\;\sum_j\langle C_j,d\omega\rangle\;\approx\;\sum_j\langle\partial C_j,\omega\rangle\;=\;\langle\partial M,\omega\rangle .
@@ -111,7 +111,7 @@ The last equality is exact for every $$\varepsilon$$: it is the linearity of $$\
   <figcaption><strong>Experiment 1.</strong> A square cut into \(N\times N\) cells, each colored by the circulation around its boundary. For every \(N\), the cell circulations add up exactly to the circulation around the outer boundary. As \(N\) grows, each cell's circulation approaches "\(Q_x-P_y\) at its center times its area", and the gold sum approaches \(\iint d\omega\). Switch to the vortex field and look at the cell containing the origin.</figcaption>
 </figure>
 
-The cancellation is bookkeeping. The content of Stokes' theorem is that the transpose of $$\partial$$ exists as a form and can be computed from partial derivatives.
+The cancellation is bookkeeping. What needs proving is that the limit in (1) gives a form, that we can compute it from partial derivatives, and that the local errors still vanish when we add them up.
 
 ## Computing the transpose
 
@@ -134,6 +134,16 @@ $$
 
 which is the same picture in every dimension: opposite faces of a small box have opposite orientations, and their difference is a derivative in the direction across them.
 
+Where did the minus sign on $$P_y$$ go? The direction across the square comes first in $$df\wedge dx$$. For the horizontal edges this gives $$P_y\,dy\wedge dx$$. To read it in the order $$(x,y)$$ we swap once. That swap is the backward walk along the top edge in Figure 3.
+
+Now stand the square up in the $$yz$$-plane, with its normal pointing along $$+x$$. The two terms along $$dy\wedge dz$$ in $$d(P\,dx+Q\,dy+R\,dz)$$ are
+
+$$
+R_y\,dy\wedge dz+Q_z\,dz\wedge dy=(R_y-Q_z)\,dy\wedge dz .
+$$
+
+There is the first component of curl. Cycle $$x,y,z$$ for the other two. In any dimension each swap costs a minus sign, and a repeated direction gives zero.
+
 A proof that does not lean on the picture takes one computation on the unit cube. Let $$\omega=f\,dx_2\wedge\cdots\wedge dx_k$$ on $$[0,1]^k$$, so $$d\omega=\partial_1f\,dx_1\wedge\cdots\wedge dx_k$$. By Fubini,
 
 $$
@@ -142,7 +152,40 @@ $$
 
 On the boundary, the faces where some $$x_j$$ with $$j\ge2$$ is constant contribute nothing, because $$dx_j$$ vanishes on them. The faces $$x_1=1$$ and $$x_1=0$$ come with orientations $$+$$ and $$-$$ and give the same expression. The other terms of a general $$\omega$$ work the same way. So Stokes' theorem on a cube is the one-variable fundamental theorem of calculus in one direction, with Fubini in the others.
 
-To move from cubes to a general $$M$$, map cubes onto pieces of $$M$$. A smooth map $$\Phi$$ commutes with taking boundaries, $$\Phi(\partial C)=\partial\,\Phi(C)$$, and transposing this gives $$\Phi^*d\omega=d\,\Phi^*\omega$$, so the theorem carries over to the images. A partition of unity glues the pieces, and the seams cancel as before. This needs some regularity (for example, $$M$$ compact with a piecewise smooth boundary); fractal boundaries are out of reach of this argument.
+Draw a square grid on a sheet and roll it into a cylinder. The left and right edges now trace the same seam in opposite directions. To take the boundary of a parametrized patch, follow the original edges with their arrows and count every traversal. This is what $$\partial(\Phi_\# C)=\Phi_\#(\partial C)$$ means for chains, even when the map covers a patch twice.
+
+We can also do the whole calculation on the flat sheet. For a 1-form, the pullback $$\Phi^*\omega$$ assigns to a step $$v$$ on the sheet the value $$\omega_{\Phi(u)}(D\Phi_u v)$$ of the corresponding step on the cylinder. Write $$\Phi=(X,Y,Z)$$. For one term $$f\,dx$$, the chain rule gives
+
+$$
+d\big((f\circ\Phi)\,dX\big)
+=d(f\circ\Phi)\wedge dX
+=\Phi^*(df\wedge dx).
+$$
+
+The mixed partials of $$X$$ cancel in $$d(dX)$$. The same happens for every coordinate factor in higher degrees, giving $$d\Phi^*\omega=\Phi^*d\omega$$. So the cube formula on the sheet reads
+
+$$
+\int_{\Phi_\# C}d\omega
+=\int_C d(\Phi^*\omega)
+=\int_{\partial C}\Phi^*\omega
+=\int_{\Phi_\#(\partial C)}\omega .
+$$
+
+On a compact oriented manifold with smooth boundary, a partition of unity lets us work in one chart at a time.
+
+Bend the unit square into an arch. Take $$\Phi(u,v)=(u,v,4au(1-u))$$ and $$\omega=(x+z)\,dy$$. The top and bottom edges bend, but $$dy=0$$ along both. The left and right edges stay put, so a counterclockwise trip around the square still gives 1. What happens inside?
+
+$$
+\Phi^*\omega=(u+4au(1-u))\,dv,\qquad
+d(\Phi^*\omega)=[1+4a(1-2u)]\,du\wedge dv .
+$$
+
+<figure class="mv-figure">
+  <div class="mv" data-mv="bent-square"></div>
+  <figcaption><strong>Bend the square.</strong> Matching cells have the same color in both views. Rust is positive, blue negative, and darker cells contribute more in absolute value. The readout gives the integrals on either side of the dashed gold line. Start at zero height and move slowly past 0.25. Where does the blue first appear?</figcaption>
+</figure>
+
+Why does the right side turn blue? As we walk along $$u$$, $$x$$ keeps increasing. Once the descent is steep enough, $$z$$ falls faster than $$x$$ rises, so $$x+z$$ starts decreasing. The two halves integrate to $$1/2+a$$ and $$1/2-a$$. The extra $$a$$ is exactly what lifting the middle edge adds to the integral as we walk up it. For the right half we walk down that very same edge.
 
 In the lowest degree, a 0-form is a function $$f$$, a 1-dimensional region is a path from $$A$$ to $$B$$, and its boundary is $$B-A$$. The theorem becomes $$\int_C\nabla f\cdot dr=f(B)-f(A)$$: each step contributes $$\Delta f$$, and the sum telescopes.
 
@@ -171,6 +214,21 @@ Why do they look like different theorems? In $$\mathbb R^3$$, forms of degree $$
 </figure>
 
 In $$\mathbb R^4$$ the counts are $$1,4,6,4,1$$, and the derivative of a 1-form has 6 components. Electromagnetism lives here. In spacetime, the potential $$A$$ is a 1-form and the field $$F=dA$$ is a 2-form, whose 6 components are the 3 of the electric field and the 3 of the magnetic field. The single equation $$dF=0$$ contains $$\nabla\cdot B=0$$ and Faraday's law; the other two Maxwell equations need the Hodge star and read $$d\star F=\star J$$, up to signs and units that depend on conventions.
+
+### Two integrals from the same picture of arrows
+
+Back in the plane, draw an arrow $$F=(P,Q)$$ at each point. Take a step $$(dx,dy)$$ counterclockwise along a simple closed curve. How much does the field go along with me? Dot the arrow with my step. How much fluid crosses the step going out? Turn the step clockwise through a right angle to get $$(dy,-dx)$$ and dot the arrow with that. So
+
+$$
+\begin{aligned}
+\alpha &= P\,dx+Q\,dy, & d\alpha &=(Q_x-P_y)\,dx\wedge dy,\\
+\beta &= P\,dy-Q\,dx, & d\beta &=(P_x+Q_y)\,dx\wedge dy.
+\end{aligned}
+$$
+
+Take $$F=(-y,x)$$. On the unit circle centered at the origin every arrow goes my way. The circulation is $$2\pi$$ and not a drop crosses the circle. Now slide the circle off center. The arrows are no longer tangent everywhere, yet both answers stay the same. Indeed $$d\alpha$$ is twice the area form everywhere, and $$\beta=-d((x^2+y^2)/2)$$. Water can now get in and out, but the net flux is still zero.
+
+This also locates the ruler. Turning an arrow into a work form uses an inner product. Turning it into a flux form uses a choice of oriented area form. Once we have the form, we can integrate it along a curve without choosing a ruler again.
 
 ## A boundary has no boundary
 

@@ -48,6 +48,8 @@ The same feature names do not necessarily measure the same latent construct.
 
 In math, features such as reflection count and trajectory continuity can track whether reasoning is converging. In science, the signal is more confidence-heavy. In coding, executable correctness is farther away from the surface form of the reasoning trace. A trace can look organized and confident while still implementing the wrong program logic.
 
+What does 0.407 mean here? Pick a correct trace and an incorrect one at random from their respective evaluation pools. The score ranks the correct one higher about 41% of the time, counting a tie as half a win. Even reversing the ranking would give only 0.593 on this sample. That still leaves most of the gap to math unexplained.
+
 I view this as a measurement non-invariance result: a feature family can be useful in one domain without being a general-purpose correctness proxy.
 
 ## Robustness Checks
